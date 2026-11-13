@@ -30,21 +30,21 @@ hard each one was to crack.
 | 6 | [Fingerprint Pro](https://github.com/JWally/dfp-redteam-fingerprint-pro) | n/a | ~80 | **22.8** | 13 · 3 · 7 |
 | 7 | [HUMAN Security / PerimeterX](https://github.com/JWally/dfp-redteam-human-px) | 4 | ~65 | **19.5** | 14 · 2 · 6 |
 | 8 | [Sift](https://github.com/JWally/dfp-redteam-sift) | n/a | ~55 | **17.2** | 8 · 3 · 5 |
-| 9 | [Kasada (KPSDK: Twitch/Nike/FootLocker)](https://github.com/JWally/dfp-redteam-kasada) | 4 | ~50 | **14.0** | 9 · 2 · 4 |
-| 10 | [reCAPTCHA v2](https://github.com/JWally/dfp-redteam-everydollar) | n/a | ~85 | **13.8** | 9 · 2 · 3 |
-| 11 | [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) | 1 | ~30 | **12.8** | 8 · 2 · 3 |
-| 12 | [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | ~40 | **11.5** | 7 · 2 · 2 |
-| 13 | [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | ~55 | **11.5** | 6 · 2 · 6 |
-| 14 | [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | ~60 | **11.0** | 10 · 1 · 4 |
-| 15 | ThreatMetrix (LexisNexis Risk Solutions) *(private)* | n/a | ~75 | **8.8** | 4 · 2 · 3 |
-| 16 | [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | ~70 | **8.5** | 3 · 2 · 6 |
-| 17 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
-| 18 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
-| 19 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
-| 20 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
-| 21 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 22 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **3.8** | 3 · 1 · 3 |
-| 23 | [Arkose Labs (FunCaptcha)](https://github.com/JWally/dfp-redteam-arkose) | 7 | ~70 | **3.8** | 3 · 1 · 3 |
+| 9 | [Arkose Labs (FunCaptcha)](https://github.com/JWally/dfp-redteam-arkose) | 7 | ~70 | **15** | 10 · 2 · 4 |
+| 10 | [Kasada (KPSDK: Twitch/Nike/FootLocker)](https://github.com/JWally/dfp-redteam-kasada) | 4 | ~50 | **14.0** | 9 · 2 · 4 |
+| 11 | [reCAPTCHA v2](https://github.com/JWally/dfp-redteam-everydollar) | n/a | ~85 | **13.8** | 9 · 2 · 3 |
+| 12 | [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) | 1 | ~30 | **12.8** | 8 · 2 · 3 |
+| 13 | [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | ~40 | **11.5** | 7 · 2 · 2 |
+| 14 | [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | ~55 | **11.5** | 6 · 2 · 6 |
+| 15 | [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | ~60 | **11.0** | 10 · 1 · 4 |
+| 16 | ThreatMetrix (LexisNexis Risk Solutions) *(private)* | n/a | ~75 | **8.8** | 4 · 2 · 3 |
+| 17 | [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | ~70 | **8.5** | 3 · 2 · 6 |
+| 18 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
+| 19 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
+| 20 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
+| 21 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
+| 22 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
+| 23 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **3.8** | 3 · 1 · 3 |
 | 24 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
 
 _Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
@@ -350,7 +350,7 @@ Stacked defense: AWS WAF JS challenge (`aws-waf-token`) at the edge plus an in-h
 
 
 ### [Riskified](https://github.com/JWally/dfp-redteam-riskified) — crypto-RE 5 / resistance ~55 (client)
-**Effort (time/RE-depth):** 3 scripts · 1 work-phases · 3 commits · effort 3.8
+**Effort (time/RE-depth):** 10 scripts · 2 work-phases · 4 commits · effort 15
 
 Riskified's "Beacon for Web" is a client-sent behavioral sensor: it collects `{cart_token, shop, page_id, href, events}` and ships it to `c.riskified.com/v2/client_infos` (XHR + `img.riskified.com` image fallback + `/e.gif` error pings). We captured the real beacon (`beacon.riskified.com?shop=<domain>`), fully deobfuscated its `_0x` string table (3,329 strings), and recovered the "obfuscation": **`payload_obfuscate = b64(encodeURIComponent(JSON)) + a static char shuffle — no key, no HMAC, reversible from the wire alone.** Same design class as SEON's custom cipher: it hides the payload from casual inspection, not from a determined RE. The events queue flushes every 3s; the fraud verdict is server-side. Crypto-RE: **5** (no crypto — just an encoding). Resistance: **~55** (client payload fully readable/tamperable; decision layer server-owned).
 
@@ -361,7 +361,7 @@ Riskified's "Beacon for Web" is a client-sent behavioral sensor: it collects `{c
 
 
 ### [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) — crypto-RE n/a / resistance ~70 (client)
-**Effort (time/RE-depth):** 3 scripts · 1 work-phases · 3 commits · effort 3.8
+**Effort (time/RE-depth):** 10 scripts · 2 work-phases · 4 commits · effort 15
 
 Cloudflare's CAPTCHA-alternative, the same **Challenge Platform** behind its WAF "Just a moment…" pages. The loader is `challenges.cloudflare.com/turnstile/v0/api.js` (302 → a versioned build); the widget renders in a **same-origin iframe** at `/cdn-cgi/challenge-platform/…/turnstile/…` where non-interactive **proof-of-work, proof-of-space, Web-API probing and browser-quirk/human-behaviour** challenges run, reporting back via `postMessage`. The token (`cf-turnstile-response`) is **single-use, 300 s TTL, validated server-side** at `/turnstile/v0/siteverify` with a **secret that never ships** — so the client **cannot mint or forge** it (public test keys return the literal `XXXX.DUMMY.TOKEN.XXXX` on pass; the force-interactive key withholds the token behind the wall). The only client lever is to **drive a real (patched) browser** and solve it legitimately (public [`Theyka/Turnstile-Solver`](https://github.com/Theyka/Turnstile-Solver) / patchright reads `[name=cf-turnstile-response]`). Crypto-RE: **n/a**. Resistance: **~70** — a genuinely good design: client is a shuttle, the proof is server-issued and single-use.
 
@@ -371,14 +371,19 @@ Cloudflare's CAPTCHA-alternative, the same **Challenge Platform** behind its WAF
 - ⚪ Bypass: a patched real browser solves it (browser automation, not crypto).
 
 ### [Arkose Labs (FunCaptcha)](https://github.com/JWally/dfp-redteam-arkose) — crypto-RE ~7 / resistance ~70-75 (client)
-**Effort (time/RE-depth):** 3 scripts · 1 work-phases · 3 commits · effort 3.8
+**Effort (time/RE-depth):** 10 scripts · 2 work-phases · 4 commits · effort 15
 
-A challenge-based proof vendor, assessed at the client via a production site's **public** key. `client-api.arkoselabs.com/v2/<pk>/api.js` (295 KB, proprietary VM) → `GET /v2/<pk>/settings` → `POST /fc/gt2/public_key/<pk>` whose `c` field is the **encrypted BDA** (~9.6 KB). The `==` mid-string is the signature of concat base64 chunks — `b64(iv)+b64(tag)+b64(rsa-wrapped key)+b64(ct)` — i.e. **AES-256-GCM(fingerprint)** with the key **RSA-OAEP(SHA-256)**-wrapped under the **per-site RSA public key**. That key is reconstructed at runtime inside the obfuscated VM (not a static string), so forging `c` needs it lifted — and **cross-site use is rejected** (`400 {"error":"DENIED ACCESS"}`). Crypto is real and unbroken; the envelope was characterised, not decrypted. Crypto-RE: **~7**. Resistance: **~70-75** — real client crypto sealed to a server key + challenge VM + per-site binding.
+A challenge-based proof vendor, assessed at the client via a production site's **public** key. `client-api.arkoselabs.com/v2/<pk>/api.js` (295 KB, proprietary VM) → `GET /v2/<pk>/settings` → `POST /fc/gt2/public_key/<pk>` whose `c` field is the **encrypted BDA** (~9.6 KB). The `==` mid-string is the signature of concat base64 chunks — `b64(iv‖tag)+b64(rsa-wrapped key)+b64(ct)` — i.e. **AES-256-GCM(fingerprint)** with the key **RSA-OAEP(SHA-256)**-wrapped under the **per-site RSA public key**. That key is reconstructed at runtime inside the obfuscated VM (not a static string), so forging `c` needs it lifted — and **cross-site use is rejected** (`400 {"error":"DENIED ACCESS"}`). The envelope is real and unbroken.
+
+**Round 2 (2026-11-13) read the plaintext** at the client's serialization boundary (`TextEncoder.encode`, not the crypto boundary): a 7 070-byte JSON with 91 `enhanced_fp` entries (19 WebGL fields incl. unmasked GPU strings, canvas hash, OfflineAudioContext fingerprint, math, fonts, codecs, permissions, HDR, `performance.memory`, frame-tree ancestry via `location.ancestorOrigins`) plus 23 `fe` fields. The integrity layer was reversed exactly: a **custom MurmurHash3-128 variant** gives `f=H(fe values,0)`, `ife_hash=H(fe,38)` and `wh=H(window own keys,420)‖H(proto-chain keys,420)` — so `wh` is a **global-namespace tamper detector** (adding a global or deleting a built-in changes it), and `fb:1` self-reports platform/UA inconsistency. `metrics/ui` is a **plaintext side channel** (platform, language, connection class, origin, timings, error). A `lfasdgs` UUID that looks like a device id is a **hard-coded bundle constant**, not a tracker.
+
+Crypto-RE: **~7**. Resistance: **~70-75** — real client crypto sealed to a server key + challenge VM + per-site binding, now with a field-level catalog.
 
 **Status:**
 - 🟢 Read flow / envelope structure: loader, settings, `gt2` POST, `c` layout.
-- 🔴 Read BDA plaintext: genuine RSA-OAEP + AES-GCM — not broken.
-- 🔴 Forge `c` / mint token: needs the per-site RSA public key (runtime, obfuscated VM); cross-site binding rejects. Tamper caught: replay/tamper/garbage `c` all → `400 DENIED ACCESS`.
+- 🟢 Read BDA plaintext client-side (serialization boundary); full field catalog with per-field API attribution by 47 perturbation runs.
+- 🟢 Reverse the integrity layer (`f`, `ife_hash`, `wh`) and the plaintext `metrics/ui` side channel.
+- 🔴 Decrypt `c` on the wire / forge `c` / mint token: needs the per-site RSA private key; the public key is runtime-reconstructed. Tamper caught: replay/flip/garbage `c` all → `400 DENIED ACCESS`.
 
 ### [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) — client recon (resistance ~45–60)
 **Effort (time/RE-depth):** 0 scripts · 0 work-phases · 1 commits · effort 0.2
