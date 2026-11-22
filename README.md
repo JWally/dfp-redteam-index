@@ -24,7 +24,7 @@ hard each one was to crack.
 |---:|---|:---:|---:|---:|---|
 | 1 | [TikTok web](https://github.com/JWally/dfp-redteam-tiktok-web) | 9.5 | ~65 | **51.5** | 26 · 6 · 22 |
 | 2 | [Stytch (Twilio)](https://github.com/JWally/dfp-redteam-stytch) | 9 | ~70 | **39.8** | 38 · 1 · 7 |
-| 3 | Oscilar *(private)* | 7.5 | ~58 | **25.5** | 12 · 4 · 6 |
+| 3 | [Oscilar](https://github.com/JWally/dfp-redteam-oscilar) | 7.5 | ~58 | **25.5** | 12 · 4 · 6 |
 | 4 | [hCaptcha](https://github.com/JWally/dfp-redteam-hcaptcha) | n/a | ~85 | **25.2** | 20 · 2 · 5 |
 | 5 | [Castle](https://github.com/JWally/dfp-redteam-castle) | 8 | ~63 | **24.5** | 18 · 2 · 10 |
 | 6 | [Fingerprint Pro](https://github.com/JWally/dfp-redteam-fingerprint-pro) | n/a | ~80 | **22.8** | 13 · 3 · 7 |
@@ -106,7 +106,7 @@ The AES-256-CBC key was recoverable from the WASM device-intel module (`C+96⊕t
 - 🟢 Mint token: - key ships in client code → client-mintable.
 
 
-### Oscilar — crypto-RE 7.5 / resistance 58 *(private)*
+### [Oscilar](https://github.com/JWally/dfp-redteam-oscilar) — crypto-RE 7.5 / resistance 58
 **Effort (time/RE-depth):** 12 scripts · 4 work-phases · 6 commits · effort 25.5
 
 The ChaCha20 key state leaked from the device-intel SDK, giving us a **clean-vs-tampered oracle**: read the readable pre-encryption payload, mint/persist your own `deviceID`, and watch the server's verdict move. 48-module payload, readable end to end. Server-side verdict is the only real check; the client adds cost, not proof. Crypto-RE: **7.5**. Resistance: **58**.
@@ -401,4 +401,4 @@ Three fraud-decision vendors, client-side recon. **Ravelin** (`ravelinjs` v2.3.0
 - [Cross-vendor crack table](https://github.com/JWally/dfp-redteam-tiktok-web/blob/main/CROSS_VENDOR_CRACK_TABLE_2026_10_26.md)
   — the full scored table with per-vendor detail, source-writeup map, and
   cross-cutting takeaways.
-- Private repos, unlinked, listed above (Oscilar) + ThreatMetrix.
+- Private repo, unlinked: ThreatMetrix (listed above).
