@@ -33,19 +33,20 @@ hard each one was to crack.
 | 9 | [Arkose Labs (FunCaptcha)](https://github.com/JWally/dfp-redteam-arkose) | 7 | ~70 | **15** | 10 · 2 · 4 |
 | 10 | [Kasada (KPSDK: Twitch/Nike/FootLocker)](https://github.com/JWally/dfp-redteam-kasada) | 4 | ~50 | **14.0** | 9 · 2 · 4 |
 | 11 | [reCAPTCHA v2](https://github.com/JWally/dfp-redteam-everydollar) | n/a | ~85 | **13.8** | 9 · 2 · 3 |
-| 12 | [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) | 1 | ~30 | **12.8** | 8 · 2 · 3 |
-| 13 | [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | ~40 | **11.5** | 7 · 2 · 2 |
-| 14 | [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | ~55 | **11.5** | 6 · 2 · 6 |
-| 15 | [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | ~60 | **11.0** | 10 · 1 · 4 |
-| 16 | ThreatMetrix (LexisNexis Risk Solutions) *(private)* | n/a | ~75 | **8.8** | 4 · 2 · 3 |
-| 17 | [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | ~70 | **8.5** | 3 · 2 · 6 |
-| 18 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
-| 19 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
-| 20 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
-| 21 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
-| 22 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 23 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **3.8** | 3 · 1 · 3 |
-| 24 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
+| 12 | [Signifyd / Oak](https://github.com/JWally/dfp-redteam-signifyd-oak) | 6 | ~63 | **8.5** | 4 · 2 · 2 |
+| 13 | [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) | 1 | ~30 | **12.8** | 8 · 2 · 3 |
+| 14 | [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | ~40 | **11.5** | 7 · 2 · 2 |
+| 15 | [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | ~55 | **11.5** | 6 · 2 · 6 |
+| 16 | [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | ~60 | **11.0** | 10 · 1 · 4 |
+| 17 | ThreatMetrix (LexisNexis Risk Solutions) *(private)* | n/a | ~75 | **8.8** | 4 · 2 · 3 |
+| 18 | [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | ~70 | **8.5** | 3 · 2 · 6 |
+| 19 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
+| 20 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
+| 21 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
+| 22 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
+| 23 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
+| 24 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **3.8** | 3 · 1 · 3 |
+| 25 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
 
 _Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
 
@@ -193,6 +194,38 @@ Dissected the 829 KB engine on the Auth0 login instance: a deliberately **minima
 - 🔴 Tamper with payload: - never obtained a token to modify.
 - 🔴 Mint token: - server-issued proof (interaction scoring + image challenge).
 
+
+### [Signifyd / Oak](https://github.com/JWally/dfp-redteam-signifyd-oak) — crypto-RE 6 / resistance ~63 (client)
+**Effort (time/RE-depth):** 4 scripts · 2 work-phases · 2 commits · effort 8.5
+
+Oak is Signifyd's device-profiling web sensor: `script-tag.js` →
+`o/lite.js?sessionId=<sid>` → `dp.signifyd.com/fp-web`, i.e. the **same
+ECDH(P-256)/HKDF-SHA256/AES-GCM + client ECDSA pipeline** the OICU dev-stack
+break mapped — now re-proved **against live merchant deployments**. The OICU
+`SubtleCrypto.prototype.encrypt` hook works **unmodified**: full **3,800-byte
+cleartext fingerprint JSON** (17 sections: `sessionId`, `browserFingerPrint`,
+`browserCryptoFingerPrint.publicKey`, `hashes{14}`, `webrtc`, `navigator`,
+`workers`, `incognito`, `anomalies`, `navigation`, …) read on
+**vuoriclothing.com**, and the live sensor even self-reports the headless run
+(`anomalies.totalLies: 2`) — on a fixed audit list that doesn't cover crypto, so
+a hook at the chokepoint clears it. **Tamper accepted live**: worker
+`webdriver→false`, `hardwareConcurrency 12→16`, `anomalies` zeroed, re-sealed +
+re-signed → `fp-web` **200**. **Identity mintable live**: randomized
+`browserFingerPrint` accepted (`fp-web` 200) — fresh client-asserted device per
+run. The signature is over ciphertext with a session-bound client key
+(`…web:ecdsa`), and `fp-web`'s 5-part multipart (`ciphertext/iv/salt/
+publicEncryptionKey/cipherTextSignature`) ships verbatim. Fleet (2026-12-01):
+**aloyoga.com, kuiu.com, kuwallatee.com** confirm the same `o/lite.js` chain
+(17–18 `imgs.signifyd.com` beacons + ThreatMetrix resolver each);
+abercrombie.com/lows.com/figs.com are edge-gated; kiwi.com is **Forter, not
+Oak**. Moat is server-side (session-intelligence device history, network layer,
+merchant backend matching session id). Crypto-RE: **6** (real crypto, but
+client-verifiable at the boundary). Resistance: **~63**.
+
+**Status:**
+- 🟢 Read payload: - full cleartext fingerprint JSON via encrypt hook on live Vuori + OICU dev.
+- 🟢 Tamper with payload: - flip worker webdriver/hardwareConcurrency/anomalies; re-sealed + re-signed → accepted (200).
+- 🟢 Mint token: - randomized `browserFingerPrint` accepted (200); fresh device identity per run.
 
 ### [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) — crypto-RE 1 / resistance ~30-35 (client)
 **Effort (time/RE-depth):** 8 scripts · 2 work-phases · 3 commits · effort 12.8
