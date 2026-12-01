@@ -34,19 +34,20 @@ hard each one was to crack.
 | 10 | [Kasada (KPSDK: Twitch/Nike/FootLocker)](https://github.com/JWally/dfp-redteam-kasada) | 4 | ~50 | **14.0** | 9 · 2 · 4 |
 | 11 | [reCAPTCHA v2](https://github.com/JWally/dfp-redteam-everydollar) | n/a | ~85 | **13.8** | 9 · 2 · 3 |
 | 12 | [Signifyd / Oak](https://github.com/JWally/dfp-redteam-signifyd-oak) | 6 | ~63 | **8.5** | 4 · 2 · 2 |
-| 13 | [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) | 1 | ~30 | **12.8** | 8 · 2 · 3 |
-| 14 | [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | ~40 | **11.5** | 7 · 2 · 2 |
-| 15 | [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | ~55 | **11.5** | 6 · 2 · 6 |
-| 16 | [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | ~60 | **11.0** | 10 · 1 · 4 |
-| 17 | ThreatMetrix (LexisNexis Risk Solutions) *(private)* | n/a | ~75 | **8.8** | 4 · 2 · 3 |
-| 18 | [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | ~70 | **8.5** | 3 · 2 · 6 |
-| 19 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
-| 20 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
-| 21 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
-| 22 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
-| 23 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 24 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **3.8** | 3 · 1 · 3 |
-| 25 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
+| 13 | [Accertify Device Intelligence (InAuth InBrowser)](https://github.com/JWally/dfp-redteam-accertify-inauth) | 1 | ~40 (client) | **8.5** | 4 · 2 · 2 |
+| 14 | [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) | 1 | ~30 | **12.8** | 8 · 2 · 3 |
+| 15 | [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | ~40 | **11.5** | 7 · 2 · 2 |
+| 16 | [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | ~55 | **11.5** | 6 · 2 · 6 |
+| 17 | [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | ~60 | **11.0** | 10 · 1 · 4 |
+| 18 | ThreatMetrix (LexisNexis Risk Solutions) *(private)* | n/a | ~75 | **8.8** | 4 · 2 · 3 |
+| 19 | [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | ~70 | **8.5** | 3 · 2 · 6 |
+| 20 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
+| 21 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
+| 22 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
+| 23 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
+| 24 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
+| 25 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **3.8** | 3 · 1 · 3 |
+| 26 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
 
 _Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
 
@@ -226,6 +227,34 @@ client-verifiable at the boundary). Resistance: **~63**.
 - 🟢 Read payload: - full cleartext fingerprint JSON via encrypt hook on live Vuori + OICU dev.
 - 🟢 Tamper with payload: - flip worker webdriver/hardwareConcurrency/anomalies; re-sealed + re-signed → accepted (200).
 - 🟢 Mint token: - randomized `browserFingerPrint` accepted (200); fresh device identity per run.
+
+### [Accertify Device Intelligence (InAuth InBrowser)](https://github.com/JWally/dfp-redteam-accertify-inauth) — crypto-RE 1 / resistance ~40 (client)
+**Effort (time/RE-depth):** 4 scripts · 2 work-phases · 2 commits · effort 8.5
+
+Amex-owned device-intel web sensor (the InAuth InBrowser stack behind
+`InBrowserID`/`InPermID`), assessed on **live deployments**:
+`tickets.thefair.com` (Washington State Fair) and `bodi.com`, both emitting the
+full chain `window._cc → cc.js (cdn-net.com) → hidden-iframe form POST /s2`
+(field `_f`); urlscan shows the same infra on ~150 sites/yr (viator, sportsbet,
+OFX identity, autotrader, grubhub). **The "encryption" is a fixed 4-byte XOR**
+— `_f = b64(UTF8(XOR(JSON, [89,231,225,55])))` — fully inverted, giving the
+**complete ~200-signal plaintext** (canvas prints + hashes, ~350-entry font
+probe, WebGL incl. unmasked `webgl-vendor-real`, UA-CH high-entropy, battery,
+WebRTC addrs + SDP, timezone/DST probes, `webdriver_detect`,
+`navigator.automationEnabled`). **Tamper accepted live**: `webdriver_detect→false`,
+`automationEnabled→false`, `hardwareConcurrency 12→16`, `js-errors` cleared,
+re-encoded → `/s2` **200**. **Identity partially client-asserted**: a **forged
+`_cc` cookie ships verbatim** in the payload (`cookie-_cc`/`dom-local-tag`) →
+200, while the `t` param + HttpOnly `_cc-x` stay server-issued — the *payload
+identity* is forgeable per run, the transport token is not. The sensor
+**self-reports its own headless session in plaintext and submits anyway**. Moat
+is server-side InRisk/InBrowserID scoring + the mobile PermID graph. Crypto-RE:
+**1** (fixed XOR, not crypto). Resistance: **~40** (client).
+
+**Status:**
+- 🟢 Read payload: - full ~200-signal plaintext decoded (fixed 4-byte XOR key) on two live deployments.
+- 🟢 Tamper with payload: - signals flipped, re-encoded, accepted (200).
+- 🟢/🟡 Mint identity: - forged `_cc` cookie ships verbatim + accepted (200); `t`/`_cc-x` remain server-issued.
 
 ### [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) — crypto-RE 1 / resistance ~30-35 (client)
 **Effort (time/RE-depth):** 8 scripts · 2 work-phases · 3 commits · effort 12.8
