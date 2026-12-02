@@ -5,40 +5,46 @@ anti-bot red-teaming project.**
 
 ## At-a-glance (ranked by effort)
 
-| # | Vendor | Crypto-RE | Resistance | **Effort** | evidence (scripts · phases · commits) |
-|---:|---|:---:|---:|---:|---|
-| 1 | [TikTok web](https://github.com/JWally/dfp-redteam-tiktok-web) | 9.5 | ~65 | **51.5** | 26 · 6 · 22 |
-| 2 | [Stytch (Twilio)](https://github.com/JWally/dfp-redteam-stytch) | 9 | ~70 | **39.8** | 38 · 1 · 7 |
-| 3 | [Oscilar](https://github.com/JWally/dfp-redteam-oscilar) | 7.5 | ~58 | **25.5** | 12 · 4 · 6 |
-| 4 | [hCaptcha](https://github.com/JWally/dfp-redteam-hcaptcha) | n/a | ~85 | **25.2** | 20 · 2 · 5 |
-| 5 | [Castle](https://github.com/JWally/dfp-redteam-castle) | 8 | ~63 | **24.5** | 18 · 2 · 10 |
-| 6 | [Fingerprint Pro](https://github.com/JWally/dfp-redteam-fingerprint-pro) | n/a | ~80 | **22.8** | 13 · 3 · 7 |
-| 7 | [HUMAN Security / PerimeterX](https://github.com/JWally/dfp-redteam-human-px) | 4 | ~65 | **18.3** | 14 · 2 · 1 |
-| 8 | [Sift](https://github.com/JWally/dfp-redteam-sift) | n/a | ~55 | **17.2** | 8 · 3 · 5 |
-| 9 | [Arkose Labs (FunCaptcha)](https://github.com/JWally/dfp-redteam-arkose) | 7 | ~70 | **15.3** | 10 · 2 · 5 |
-| 10 | [Kasada (KPSDK: Twitch/Nike/FootLocker)](https://github.com/JWally/dfp-redteam-kasada) | 4 | ~50 | **14.0** | 9 · 2 · 4 |
-| 11 | [reCAPTCHA v2](https://github.com/JWally/dfp-redteam-everydollar) | n/a | ~85 | **13.8** | 9 · 2 · 3 |
-| 12 | [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) | 1 | ~30 | **12.8** | 8 · 2 · 3 |
-| 13 | [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | ~40 | **11.5** | 7 · 2 · 2 |
-| 14 | [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | ~55 | **11.5** | 6 · 2 · 6 |
-| 15 | [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | ~60 | **11.0** | 10 · 1 · 4 |
-| 16 | [ThreatMetrix (LexisNexis Risk Solutions)](https://github.com/JWally/dfp-redteam-threatmetrix) | n/a | ~75 | **8.8** | 4 · 2 · 3 |
-| 17 | [Keyring / Oak](https://github.com/JWally/dfp-redteam-keyring-oak) | 6 | ~63 | **8.5** | 4 · 2 · 2 |
-| 18 | [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | ~70 | **8.5** | 3 · 2 · 6 |
-| 19 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
-| 20 | [Accertify Device Intelligence (InAuth InBrowser)](https://github.com/JWally/dfp-redteam-accertify-inauth) | 1 | ~40 (client) | **8.3** | 4 · 2 · 1 |
-| 21 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
-| 22 | [CHEQ (Go-to-Market Security)](https://github.com/JWally/dfp-redteam-cheq) | 2 | ~50 (identity) | **7.3** | 3 · 2 · 1 |
-| 23 | [iovation / TruValidate (TransUnion)](https://github.com/JWally/dfp-redteam-iovation-truvalidate) | 1 | ~45 (signals) | **6.3** | 2 · 2 · 1 |
-| 24 | [Akamai Bot Manager](https://github.com/JWally/dfp-redteam-akamai-botmanager) | 3 | ~55 (sealed) | **5.3** | 1 · 2 · 1 |
-| 25 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
-| 26 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
-| 27 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **4.0** | 3 · 1 · 4 |
-| 28 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 29 | Button Solutions *(private)* | 1 | ~55 | **3.0** | 2 · 1 · 4 |
-| 30 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
+| Vendor (effort rank) | Original Crypto-RE | Reviewed Crypto-RE | Reason and source | Original resistance | Effort | Scripts · phases · commits |
+|---|:---:|:---:|---|---:|---:|---|
+| 1. [TikTok web](https://github.com/JWally/dfp-redteam-tiktok-web) | 9.5 | **9** | The team ran the original virtual machine and reproduced signatures locally. Part of the signed payload remained opaque. [Report](https://github.com/JWally/dfp-redteam-tiktok-web/blob/42786bccc1789ea97e0fd4f39e32063601995c5a/TIKTOK_GNARLY_RUNNER_2026_10_26.md?plain=1#L53-L74) | ~65 | **51.5** | 26 · 6 · 22 |
+| 2. [Click-fraud crew (9 vendors)](https://github.com/JWally/dfp-redteam-clickfraud) | 4 | **5 (ClickGUARD WASM PoW) / plaintext elsewhere** | Sensor sweep of TrafficGuard, ClickCease, Spider AF, Anura, DoubleVerify, ClickPatrol, Adscore, ClickGUARD, Lunio. ClickGUARD's `/v1/pow.wasm` SHA-256 hashcash fully reversed and verified against Node; the sitekey hunt ended at a real, origin-bound production key (Oraami collector) with a sealed collect envelope. DoubleVerify `signals` token is decoration, ClickPatrol identity is client-minted, Adscore's IP-echo + key-gate was the best anti-tamper, Lunio/Anura account-gated. [Round 1](https://github.com/JWally/dfp-redteam-clickfraud/blob/711a9420e41b431f85e9e81d500d2346d593d355/CLICKFRAUD_ROUND1_2026_12_01.md?plain=1) · [Round 2](https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f010bc71bdbb8f306a23d96f9aa8c1b5a1dea/CLICKFRAUD_ROUND2_2026_12_02.md?plain=1) · [Learnings](https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f010bc71bdbb8f306a23d96f9aa8c1b5a1dea/CLICKFRAUD_LEARNINGS_2026_12_01.md?plain=1) | ~55–70 (per vendor) | **42.3** | 20 · 6 · 9 |
+| 3. [Stytch (Twilio)](https://github.com/JWally/dfp-redteam-stytch) | 9 | **8** | The team traced the obfuscated WebAssembly implementation and verified decryption across multiple captures. [Report](https://github.com/JWally/dfp-redteam-stytch/blob/9418c90323f125463cdf2b4b866decc63d344a08/README.md?plain=1#L15-L35) | ~70 | **39.8** | 38 · 1 · 7 |
+| 4. [Oscilar](https://github.com/JWally/dfp-redteam-oscilar) | 7.5 | **7** | The team recovered the cipher state and matched the first output block. Later blocks diverged from its reconstruction. [Report](https://github.com/JWally/dfp-redteam-oscilar/blob/99095ab63125e5438a22518d91e7609d8391470a/OSCILAR_CRYPTO_DEEP_2026_10_25.md?plain=1#L10-L31) | ~58 | **25.5** | 12 · 4 · 6 |
+| 5. [hCaptcha](https://github.com/JWally/dfp-redteam-hcaptcha) | n/a | **Unrated** | The team identified the encrypted challenge envelope. Its contents remained opaque. [Report](https://github.com/JWally/dfp-redteam-hcaptcha/blob/e8892ab06dd6a9391565dbb7a105b04645e0cce3/HCAPTCHA_ASSESSMENT_2026_10_31.md?plain=1#L64-L85) | ~85 | **25.2** | 20 · 2 · 5 |
+| 6. [Castle](https://github.com/JWally/dfp-redteam-castle) | 8 | **7** | The team recovered the outer token format and captured individual values. The transformation inside individual fields remained unresolved. [Report](https://github.com/JWally/dfp-redteam-castle/blob/039514df28b9e86625b54d3da1fee3f9d832273c/CASTLE_XCOM_PRODUCTION_2026_11_02.md?plain=1#L96-L113) | ~63 | **24.5** | 18 · 2 · 10 |
+| 7. [Fingerprint Pro](https://github.com/JWally/dfp-redteam-fingerprint-pro) | n/a | **4** | Loader analysis exposed 153 plaintext signals. The wire envelope was only partially characterized. [Report](https://github.com/JWally/dfp-redteam-fingerprint-pro/blob/c2e410a12e9138711de30657152ae3d674e79abe/FINGERPRINT_PLAINTEXT_PAYLOAD_2026_11_01.md?plain=1#L24-L70) | ~80 | **22.8** | 13 · 3 · 7 |
+| 8. [HUMAN Security / PerimeterX](https://github.com/JWally/dfp-redteam-human-px) | 4 | **4** | The team decoded the transport and string table and identified about 75 of 189 signal names. [Report](https://github.com/JWally/dfp-redteam-human-px/blob/3d799d5919f2a569e4d24574a9306187862ad4c9/README.md?plain=1#L26-L42) | ~65 | **18.3** | 14 · 2 · 1 |
+| 9. [Sift](https://github.com/JWally/dfp-redteam-sift) | n/a | **N/A** | The observed beacons carried plaintext. Identifying the collected signals required no crypto reconstruction. [Report](https://github.com/JWally/dfp-redteam-sift/blob/f73a4f7189de08d07ece8eecfa4ec7427daf990b/SIFT_LIVE_DEPLOYMENTS_2026_11_01.md?plain=1#L37-L53) | ~55 | **17.2** | 8 · 3 · 5 |
+| 10. [Arkose Labs (FunCaptcha)](https://github.com/JWally/dfp-redteam-arkose) | 7 | **5** | The team reconstructed integrity fields and used 47 controlled variations to map inputs. The wire ciphertext remained outside that reconstruction. [Report](https://github.com/JWally/dfp-redteam-arkose/blob/1b6b42438cd4277e3a1e258c7c58cd0eab3377c9/README.md?plain=1#L29-L45) · [Scope](https://github.com/JWally/dfp-redteam-arkose/blob/1b6b42438cd4277e3a1e258c7c58cd0eab3377c9/README.md?plain=1#L89-L95) | ~70 | **15.3** | 10 · 2 · 5 |
+| 11. [Kasada (KPSDK: Twitch/Nike/FootLocker)](https://github.com/JWally/dfp-redteam-kasada) | 4 | **N/A (token issuance)** | The recorded session token came from a server response. The separate virtual-machine analysis did not demonstrate client-side generation of that token. [Report](https://github.com/JWally/dfp-redteam-kasada/blob/b1e6a96c4e2dd99b5d5c7c7b36fed2a6a64dbeaa/README.md?plain=1#L9-L19) | ~50 | **14.0** | 9 · 2 · 4 |
+| 12. [reCAPTCHA v2](https://github.com/JWally/dfp-redteam-everydollar) | n/a | **N/A** | The study mapped one integration and observed where its challenge flow stopped. It did not reconstruct a client proof. [Report](https://github.com/JWally/dfp-redteam-everydollar/blob/1e64839253e891996a8fbe7bd3004f5993038e8a/RECAPTCHA_DISSECTION_2026_10_31.md?plain=1#L64-L78) | ~85 | **13.8** | 9 · 2 · 3 |
+| 13. [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) | 1 | **2** | The team went beyond reading plaintext and reproduced one fingerprint hash byte for byte. [Report](https://github.com/JWally/dfp-redteam-clearsale/blob/1ce6df38b972946477b633cf6f4c3016a1a9f275/CLEARSALE_BREAK_2026_11_02.md?plain=1#L82-L108) | ~30 | **12.8** | 8 · 2 · 3 |
+| 14. [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | **N/A** | The client sent plaintext. The substantive finding concerned how the server handled identifiers. [Report](https://github.com/JWally/dfp-redteam-kount/blob/d7f41009840c3d99bb661eaa047194974fed8a2c/KOUNT_BREAK_2026_11_02.md?plain=1#L83-L91) | ~40 | **11.5** | 7 · 2 · 2 |
+| 15. [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | **7** | The team recovered the payload construction and checked a local decrypt, edit and re-encode round trip. Server acceptance was unmeasured. [Report](https://github.com/JWally/dfp-redteam-forter/blob/96d1a1fbcb076ecc1a8cf189cbabe9d4f2d0dfe7/FORTER_DECRYPT_2026_11_01.md?plain=1#L43-L60) | ~55 | **11.5** | 6 · 2 · 6 |
+| 16. [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | **4** | The team mapped the obfuscated client and captured the plaintext record tree. The custom cipher remained unresolved. [Report](https://github.com/JWally/dfp-redteam-seon/blob/69871bb0fee0ee67977c17dde6d6105776ef5a0c/SEON_WRITEUP_2026_10_31.md?plain=1#L17-L27) · [Scope](https://github.com/JWally/dfp-redteam-seon/blob/69871bb0fee0ee67977c17dde6d6105776ef5a0c/SEON_WRITEUP_2026_10_31.md?plain=1#L115-L123) | ~60 | **11.0** | 10 · 1 · 4 |
+| 17. [ThreatMetrix (LexisNexis Risk Solutions)](https://github.com/JWally/dfp-redteam-threatmetrix) | n/a | **3** | The team decoded 47 string-table modules and reconstructed the body encoding, a discrete client-format result. [Report](https://github.com/JWally/dfp-redteam-threatmetrix/blob/181d9d43592169f05ebda485e398280a6e48c801/README.md?plain=1#L56-L68) | ~75 | **8.8** | 4 · 2 · 3 |
+| 18. [Keyring / Oak](https://github.com/JWally/dfp-redteam-keyring-oak) | 6 | **2** | The method from the development build worked unchanged. The follow-up confirmed it on live deployments with little additional crypto reverse engineering. [Report](https://github.com/JWally/dfp-redteam-keyring-oak/blob/470c9208c3c126c9a23903216b665c1e400bd806/README.md?plain=1#L5-L16) | ~63 | **8.5** | 4 · 2 · 2 |
+| 19. [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | **3** | The team checked its reconstructed proof-of-work solver on synthetic challenges. It had no live challenge for comparison. [Report](https://github.com/JWally/dfp-redteam-kraken/blob/f5f09981c817c2e1d1c3267db6ebccfa017c6c52/KRAKEN_POW_DEEP_2026_11_01.md?plain=1#L80-L85) | ~70 | **8.5** | 3 · 2 · 6 |
+| 20. [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | **N/A** | The client sent plaintext JSON. The study documented protocol behavior for existing identifiers. [Report](https://github.com/JWally/dfp-redteam-nofraud/blob/d1319cf4ee112d1a668b07f66443e61f7c174c85/NOFRAUD_BREAK_2026_11_02.md?plain=1#L78-L86) | ~35 | **8.5** | 4 · 2 · 2 |
+| 21. [Accertify Device Intelligence (InAuth InBrowser)](https://github.com/JWally/dfp-redteam-accertify-inauth) | 1 | **1** | A single fixed, reversible encoding accounted for the captured payload. [Report](https://github.com/JWally/dfp-redteam-accertify-inauth/blob/6e301ef30b2840863c1ec0fdb58d48a77fe2dc8e/README.md?plain=1#L14-L21) | ~40 (client) | **8.3** | 4 · 2 · 1 |
+| 22. [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | **8** | The team reconstructed the custom cipher offline and matched the plaintext byte for byte against a same-run capture. [Report](https://github.com/JWally/dfp-redteam-verisoul/blob/9336500bf125d77245b516021fbd8e35e07fdbd2/VERISOUL_WRITEUP_2026_10_25.md?plain=1#L32-L36) | ~72 | **8.2** | 7 · 1 · 5 |
+| 23. [CHEQ (Go-to-Market Security)](https://github.com/JWally/dfp-redteam-cheq) | 2 | **2** | The team decoded the client's string encoding. The separate server-issued token stayed opaque, and the observed classification event does not establish a changed verdict. [Report](https://github.com/JWally/dfp-redteam-cheq/blob/a5949d1ba7a22cf4b19fc9662b3b878dfa097c94/README.md?plain=1#L26-L33) · [Verdict evidence](https://github.com/JWally/dfp-redteam-cheq/blob/a5949d1ba7a22cf4b19fc9662b3b878dfa097c94/CHEQ_LIVE_2026_12_01.md?plain=1#L121-L126) | ~50 (identity) | **7.3** | 3 · 2 · 1 |
+| 24. [iovation / TruValidate (TransUnion)](https://github.com/JWally/dfp-redteam-iovation-truvalidate) | 1 | **N/A (readable signals) / Unrated (sealed device print)** | The device-signal message was already plaintext. The separate device print remained opaque, and the study did not observe a merchant decision. [Report](https://github.com/JWally/dfp-redteam-iovation-truvalidate/blob/5792d21ebd5abc5ae4cc0bdfd6c24fa2b43e15ff/IOVATION_TRUVALIDATE_2026_12_01.md?plain=1#L34-L38) · [Scope](https://github.com/JWally/dfp-redteam-iovation-truvalidate/blob/5792d21ebd5abc5ae4cc0bdfd6c24fa2b43e15ff/IOVATION_TRUVALIDATE_2026_12_01.md?plain=1#L83-L92) | ~45 (signals) | **6.3** | 2 · 2 · 1 |
+| 25. [Akamai Bot Manager](https://github.com/JWally/dfp-redteam-akamai-botmanager) | 3 | **3** | The team mapped roughly 90 client fields and the outer message format. The recorded evidence stops before independent reconstruction of the sealed payload or verification of a server decision. [Report](https://github.com/JWally/dfp-redteam-akamai-botmanager/blob/5e2b873f7faa89a1d2e9e2413d93d997ecea476c/README.md?plain=1#L8-L28) | ~55 (sealed) | **5.3** | 1 · 2 · 1 |
+| 26. [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | **3 (v5.6.6) / Unrated (v5.11.2)** | The decoder recovered readable data on the earlier build and failed the corresponding check on the later build. [Report](https://github.com/JWally/dfp-redteam-datadome/blob/e000a31f9dc3db6d140e742740af9ae59229c8f9/README.md?plain=1#L29-L31) · [Later build](https://github.com/JWally/dfp-redteam-datadome/blob/e000a31f9dc3db6d140e742740af9ae59229c8f9/README.md?plain=1#L80-L88) | ~50 | **5.0** | 4 · 1 · 4 |
+| 27. [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | **N/A** | Changing an input changed the fingerprint hash. That established a dependency without reconstructing the calculation. [Report](https://github.com/JWally/dfp-redteam-binance/blob/b9d4a280924e44aab512cf99ec3cb60e46c5592b/BINANCE_ASSESSMENT_2026_10_31.md?plain=1#L78-L88) | ~62 | **4.0** | 3 · 1 · 4 |
+| 28. [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | **N/A** | The study used public test keys with predetermined behavior. Production proof generation was outside its scope. [Report](https://github.com/JWally/dfp-redteam-turnstile/blob/b06964e1b46794b9756938a0676a3771428bbac1/README.md?plain=1#L46-L53) | ~70 | **4.0** | 3 · 1 · 4 |
+| 29. [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | **3** | The team reconstructed the encoding and verified an exact local round trip back to identical JSON. [Report](https://github.com/JWally/dfp-redteam-riskified/blob/3009df8913541c955653a211e48dcc7ba7ac4e97/RISKIFIED_ASSESSMENT_2026_11_01.md?plain=1#L60-L68) | ~55 | **3.8** | 3 · 1 · 3 |
+| 30. [Button Solutions](https://github.com/JWally/dfp-redteam-button-solutions) | 1 | **2** | The study decoded 101 records and checked that changing a local input changed the encoded output. The live run established server issuance of the token. It yielded no pass/fail verdict. [Index findings](https://github.com/JWally/dfp-redteam-index/blob/b3347c7330d0741916f2eb7cf9cb57e0bcc43e96/README.md?plain=1#L549-L561) | ~55 | **3.0** | 2 · 1 · 4 |
+| 31. [Ravelin](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | **N/A** | The study inspected published source and distinguished device identification from payment encryption. [Report](https://github.com/JWally/dfp-redteam-fraud-sensors/blob/aa489048680faaecaaf9067003cdffd5b739777b/README.md?plain=1#L57-L61) | ~45 (group) | **0.2** (group) | 0 · 0 · 1 (group) |
+| 31. [Socure](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | **Unrated** | The public SDK was inspected. A tenant key was unavailable for observing the live flow. [Report](https://github.com/JWally/dfp-redteam-fraud-sensors/blob/aa489048680faaecaaf9067003cdffd5b739777b/README.md?plain=1#L62-L69) | — | — | — |
+| 31. [Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | **N/A** | The documented decision integration runs server to server. There was no client-side crypto implementation in scope. [Report](https://github.com/JWally/dfp-redteam-fraud-sensors/blob/aa489048680faaecaaf9067003cdffd5b739777b/README.md?plain=1#L45-L55) | — | — | — |
 
-_Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
+The reviewed grade measures the client-side reverse engineering demonstrated in the cited study. **1–2** covers simple decoding, checking a single calculation or reusing a validated method. **3–5** covers reconstructing a format, mapping multiple layers or reproducing part of a proof. **6–8** requires substantial reconstruction checked against captures or a local round trip. **9–10** covers reconstruction and execution of multiple interdependent layers. **N/A** means the assessed objective required no crypto reconstruction. **Unrated** means a relevant protected component lacked enough evidence for a grade.
+
+Effort is the original repository-activity estimate. For entries with at least one phase, it counts scripts + 4 × (phases − 1) + commits ÷ 4. Ravelin, Socure and Deduce share rank 31 and one study. Its original metrics appear once. The detailed writeups below retain their original grades.
+
 
 Each vendor section below links the repo for that vendor's full writeup,
 scripts, and artifacts, and ends with the three things we're after: could we
@@ -109,6 +115,37 @@ The AES-256-CBC key was recoverable from the WASM device-intel module (`C+96⊕t
 - 🟢 Tamper with payload: - tamper-and-reseal PoC.
 - 🟢 Mint token: - key ships in client code → client-mintable.
 
+### [Click-fraud crew (9 vendors)](https://github.com/JWally/dfp-redteam-clickfraud) — crypto-RE 4 / resistance ~55–70 (per vendor)
+**Effort (time/RE-depth):** 20 scripts · 6 work-phases · 9 commits · effort 42.3
+
+Sweep of the SMB/enterprise click-fraud vendors — TrafficGuard, ClickCease,
+Spider AF, Anura, DoubleVerify, ClickPatrol, Adscore, ClickGUARD, Lunio —
+across two rounds (2026-12-01/02) plus three deep dives. Per-vendor outcomes:
+**TrafficGuard/ClickCease/Spider AF:** plaintext ping/validate beacons, forged
+referrers/signals accepted (🟢/🟢 each). **DoubleVerify:** the `signals/*`
+`token` query param is never validated — bogus/stripped tokens return full
+blocklists + fresh visitor ids (🟢/🟢). **ClickPatrol:** identity is
+client-minted (`visitor_id=cp_<ts><rand>`), forged uid/garbage accepted
+(🟢/🟢). **Anura:** instance-locked 403 (🔴/🔴). **Adscore:** readable bundle +
+server-issued IP-echo hash + minted probe subdomains, verdict key-gated —
+the best anti-tamper of the round (🟢/🟡). **Lunio:** account-gated, score API
+403 (🔴/🔴). **ClickGUARD (deep dives):** `/v1/pow.wasm` is real SHA-256
+hashcash (`SHA256("seed:nonce")` with `difficulty>>1` leading zero bytes) —
+fully reversed via wasm2wat and verified against Node on 4 cases; the server
+re-verifies the PoW (forged proof → `block`), so PoW is **not forgeable**,
+but it's trivially solvable in ms and the `v1/challenge` endpoint never
+validates the sitekey (any key → signed token). The sitekey hunt found
+ClickGUARD's **real production key** (`oraami_6122…`) inside the app bundle,
+origin-bound to `app.clickguard.com` on the Oraami collector — whose
+`POST /v1/collect` is schema-strict + origin-gated (sealed). Verdict constant
+`0.86 confirmed_bot` across 5 proxy exits + 4 UAs + signal sets — server-side.
+Crypto-RE: **4** (deepest: ClickGUARD WASM PoW reimplementation). Resistance:
+**~55–70** depending on vendor.
+
+**Status (best-per-vendor):**
+- 🟢 Read payload: - 6/9 vendors plaintext-readable (TrafficGuard, ClickCease, Spider AF, DoubleVerify, ClickPatrol, Adscore bundle); ClickGUARD WASM + token fully reverse-engineered.
+- 🟢 Tamper with payload: - TrafficGuard, ClickCease, Spider AF, DoubleVerify (token ignored), ClickPatrol (identity forged); ClickGUARD signals forgeable but PoW re-verified; Adscore/Lunio/Anura verdict gated.
+- 🟡 Mint token: - ClickPatrol client-mints identity; ClickGUARD mints signed tokens for any sitekey on the loose endpoint, but the Oraami collect path is sealed; Adscore key-gated; Lunio/Anura account-gated.
 
 ### [Oscilar](https://github.com/JWally/dfp-redteam-oscilar) — crypto-RE 7.5 / resistance 58
 **Effort (time/RE-depth):** 12 scripts · 4 work-phases · 6 commits · effort 25.5
@@ -536,7 +573,7 @@ Three fraud-decision vendors, client-side recon. **Ravelin** (`ravelinjs` v2.3.0
 - 🔴 Card crypto / live path: Ravelin AES-GCM+RSA not broken; Socure needs a tenant SDK key.
 
 
-### Button Solutions — inline anti-bot token (`/hi`) *(private)*
+### [Button Solutions](https://github.com/JWally/dfp-redteam-button-solutions) — inline anti-bot token (`/hi`)
 **Effort (time/RE-depth):** 2 scripts · 1 work-phase · 4 commits · effort 3.0
 
 Operator-invited red-team of a rotating anti-bot token product. The `/hi` script
@@ -553,7 +590,7 @@ artifact); the visible 2,184-char value there is only the hard-coded bootstrap.
 There is no client-visible pass/fail oracle, so the client is fully owned but
 the verdict stays server-side (IP/ASN, TLS/HTTP2, high-entropy Client Hints).
 **2026-12-02 run:** 101 records decoded; a UA tamper changed the sealed payload.
-Private repo, unlinked. Crypto-RE: **1** (no real crypto). Resistance: **~55**.
+Crypto-RE: **1** (no real crypto). Resistance: **~55**.
 
 **Status:**
 - 🟢 Read payload: - full plaintext at `TextEncoder.encode` (239 values).
@@ -566,4 +603,5 @@ Private repo, unlinked. Crypto-RE: **1** (no real crypto). Resistance: **~55**.
 - [Cross-vendor crack table](https://github.com/JWally/dfp-redteam-tiktok-web/blob/main/CROSS_VENDOR_CRACK_TABLE_2026_10_26.md)
   — the full scored table with per-vendor detail, source-writeup map, and
   cross-cutting takeaways.
-- Private repo, unlinked: Button Solutions (listed above).
+- [Click-fraud crew learnings](https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f010bc71bdbb8f306a23d96f9aa8c1b5a1dea/CLICKFRAUD_LEARNINGS_2026_12_01.md?plain=1)
+  — keep/chuck/harden playbook distilled from the click-fraud vendor sweep.
