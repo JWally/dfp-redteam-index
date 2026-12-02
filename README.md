@@ -29,12 +29,14 @@ anti-bot red-teaming project.**
 | 20 | [Accertify Device Intelligence (InAuth InBrowser)](https://github.com/JWally/dfp-redteam-accertify-inauth) | 1 | ~40 (client) | **8.3** | 4 · 2 · 1 |
 | 21 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
 | 22 | [CHEQ (Go-to-Market Security)](https://github.com/JWally/dfp-redteam-cheq) | 2 | ~50 (identity) | **7.3** | 3 · 2 · 1 |
-| 23 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
-| 24 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
-| 25 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **4.0** | 3 · 1 · 4 |
-| 26 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 27 | Button Solutions *(private)* | 1 | ~55 | **3.0** | 2 · 1 · 4 |
-| 28 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
+| 23 | [iovation / TruValidate (TransUnion)](https://github.com/JWally/dfp-redteam-iovation-truvalidate) | 1 | ~45 (signals) | **6.3** | 2 · 2 · 1 |
+| 24 | [Akamai Bot Manager](https://github.com/JWally/dfp-redteam-akamai-botmanager) | 3 | ~55 (sealed) | **5.3** | 1 · 2 · 1 |
+| 25 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
+| 26 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
+| 27 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **4.0** | 3 · 1 · 4 |
+| 28 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
+| 29 | Button Solutions *(private)* | 1 | ~55 | **3.0** | 2 · 1 · 4 |
+| 30 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
 
 _Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
 
@@ -283,6 +285,54 @@ server-side classifier, network layer, ad-click context. Crypto-RE: **2**
 - 🟢 Read payload (engine): - XOR-214 + base64 obfuscation decoded; `/mon` blob is server-issued (opaque).
 - 🟢/🟡 Tamper: - identity cookies forged + shipped verbatim in `/ct`; verdict events (Invalid_Users) client-observable.
 - 🟢 Mint identity: - fresh `_cq_duid`/`_cq_suid` accepted per run; no reissue.
+
+### [iovation / TruValidate (TransUnion)](https://github.com/JWally/dfp-redteam-iovation-truvalidate) — crypto-RE 1 / resistance ~45 (signals)
+**Effort (time/RE-depth):** 2 scripts · 2 work-phases · 1 commit · effort 6.3
+
+TransUnion's TruValidate (ex-iovation) device intel, assessed **live** on the
+**public demo** (`demo.iovation.com`, tenant key
+`8a150c2fa9ad45bcacc0fa4b4ebbff79`); same infra (`mpsnare.iesnare.com`,
+`*.trustev.com`) live on classmates.com and TransUnion's own site. Sensor:
+`wdp.js` snare (`mpsnare.iesnare.com/general5/wdp.js`) + **Trustev API**
+(`/api/v2.0/{session,device,configuration/javascript,Session/<id>/detail}`).
+**Read: 🟢** — `POST /api/v2.0/device` is **plaintext JSON** with fixed
+UUID-keyed signal names decoding to platform/UA/vendor/language/screen +
+more (caught via the primitive sweep; `atob` also shows STUN/WebRTC probing).
+**Identity: 🟡 server-issued** — `DeviceId`/`EvercookieId`/`SessionId` are a
+**Trustev session UUID** delivered via the `tsid-<key>` cookie and mirrored to
+evercookie; forging the id → server **reissues** (unlike Accertify/CHEQ).
+**Sealed: 🔴** — the ~2 KB btoa'd snare blob is encrypted/opaque. Design class:
+**server-graph sensor** (readable client signals, server-issued identity,
+sealed device print — ThreatMetrix/Fingerprint-Pro-like). Crypto-RE: **1**
+(no client crypto in the readable path). Resistance: **~45** (signals).
+
+**Status:**
+- 🟢 Read payload: - `/api/v2.0/device` plaintext JSON (UUID-keyed signal map); STUN/WebRTC probing observed.
+- 🟡 Tamper: - signals are client-readable/editable before POST; identity not client-mintable (server reissues).
+- 🔴 Mint identity: - server-issued session UUID + evercookie mirror; forge → reissued.
+
+### [Akamai Bot Manager](https://github.com/JWally/dfp-redteam-akamai-botmanager) — crypto-RE 3 / resistance ~55 (sealed)
+**Effort (time/RE-depth):** 1 script · 2 work-phases · 1 commit · effort 5.3
+
+Enterprise bot management, assessed **live** on **US Bank online banking**
+(`onlinebanking.usbank.com/auth/login/`, `_abck` + `bm_sz` cookies). The
+639 KB sensor loads from a randomized path
+(`/coY8i6NUUjXCZAaKPCMgvNqA-Rs/9pD1DkfY9iO3JkaJ/UEZsSQ/JR/Z5EERGBiI`) and
+POSTs `{"sensor_data":"<header>;<sealed blob>"}`. **Read: 🟢** — hooking
+`JSON.stringify` recovers the **complete plaintext `sensor_data` model**
+before sealing: the full `s###` field catalog (s025/29 timezone, s035
+deviceMemory, s037 hwConcurrency, s041 UA, s047 UA-CH brands with
+`HeadlessChrome/159` tells, s067/69/71/73 **unmasked WebGL vendor/renderer
+incl. SwiftShader**, s157/177/183 probe vectors, dvc/tid/jsrf). **Sealed: 🔴**
+— the wire blob is server-keyed ciphertext (not re-forged here); verdict
+server-side. US Bank login also stacks the TransUnion snare first-party
+(`/Proxy/iojs/...`). Crypto-RE: **3** (client model fully readable; sealed
+blob opaque). Resistance: **~55** (sealed).
+
+**Status:**
+- 🟢 Read payload: - full `sensor_data` plaintext via JSON.stringify hook; s### field catalog + unmasked GPU/UA-CH tells.
+- 🟡 Tamper: - client-side model editable before seal; sealed blob + `_abck` verdict server-keyed.
+- 🔴 Mint token: - `_abck`/`bm_sz` server-issued from sealed sensor snapshot.
 
 ### [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) — crypto-RE 1 / resistance ~30-35 (client)
 **Effort (time/RE-depth):** 8 scripts · 2 work-phases · 3 commits · effort 12.8
