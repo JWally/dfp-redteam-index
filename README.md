@@ -22,7 +22,7 @@ anti-bot red-teaming project.**
 | 13 | [Kount (Equifax)](https://github.com/JWally/dfp-redteam-kount) | 0.5 | ~40 | **11.5** | 7 · 2 · 2 |
 | 14 | [Forter](https://github.com/JWally/dfp-redteam-forter) | 7 | ~55 | **11.5** | 6 · 2 · 6 |
 | 15 | [SEON (v6 JS SDK)](https://github.com/JWally/dfp-redteam-seon) | 7 | ~60 | **11.0** | 10 · 1 · 4 |
-| 16 | ThreatMetrix (LexisNexis Risk Solutions) *(private)* | n/a | ~75 | **8.8** | 4 · 2 · 3 |
+| 16 | [ThreatMetrix (LexisNexis Risk Solutions)](https://github.com/JWally/dfp-redteam-threatmetrix) | n/a | ~75 | **8.8** | 4 · 2 · 3 |
 | 17 | [Keyring / Oak](https://github.com/JWally/dfp-redteam-keyring-oak) | 6 | ~63 | **8.5** | 4 · 2 · 2 |
 | 18 | [Kraken (Pro)](https://github.com/JWally/dfp-redteam-kraken) | 6 | ~70 | **8.5** | 3 · 2 · 6 |
 | 19 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
@@ -32,7 +32,8 @@ anti-bot red-teaming project.**
 | 23 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
 | 24 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **4.0** | 3 · 1 · 4 |
 | 25 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 26 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
+| 26 | Button Solutions *(private)* | 1 | ~55 | **1.3** | 1 · 1 · 1 |
+| 27 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
 
 _Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
 
@@ -328,7 +329,7 @@ Recovered the 2,857-string obfuscation table and read the full **9,713-byte pre-
 - 🟢 Mint token: - session (`W;ver;salt;cipher`) fully client-minted, 0 network.
 
 
-### ThreatMetrix (LexisNexis Risk Solutions) — resistance ~75 (server-graph) *(private)*
+### [ThreatMetrix (LexisNexis Risk Solutions)](https://github.com/JWally/dfp-redteam-threatmetrix) — resistance ~75 (server-graph)
 **Effort (time/RE-depth):** 4 scripts · 2 work-phases · 3 commits · effort 8.8
 
 The legacy industry-reference device-intel engine, assessed as embedded inside a commercial fraud product's `lite` sensor. **Deep break (2026-11-01): the client obfuscation is fully broken** — all 47 string-table modules decoded (wire params, WASM murmur3 exports, SID ECDSA signing scheme, worker protocol, canvas/WebGL shaders), the beacon URL template + `td_6l` XOR key recovered, and the `td_3F` body encoder inverted (`len&payload XOR key&10 → hex → base64url`, round-trip verified). The wire is **readable and mintable ourselves** — it's a reversible XOR, not encryption. What keeps TMX strong is NOT the client: the estate's session-data oracle shows the server-side `profile_data` (device_id, EC `crypto_browser_id`, fuzzy_browser_id, lie_count, named MAJOR anomalies, IP proxy split, timezone offset-vs-computed, device_first_seen history), and the headless-vs-clean differential shows launch-quality detection working precisely (lie_count 3→0, anomalies ×3→none, fresh server-assessed device_id per environment). The moat is the **server-side device graph + signed SID + WASM-hashed canvas probes**, not the wire. Crypto-RE: **n/a** (reversible XOR, no real crypto). Resistance: **~75**.
@@ -456,9 +457,30 @@ Three fraud-decision vendors, client-side recon. **Ravelin** (`ravelinjs` v2.3.0
 - 🔴 Card crypto / live path: Ravelin AES-GCM+RSA not broken; Socure needs a tenant SDK key.
 
 
+### Button Solutions — inline anti-bot token (`/hi`) *(private)*
+**Effort (time/RE-depth):** 1 script · 1 work-phase · 1 commit · effort 1.3
+
+Operator-invited red-team of a rotating anti-bot token product. The `/hi` script
+is a polymorphic, VM-obfuscated ~811 KB blob (~101-opcode stack VM, regenerated
+per request), but the client has **no real crypto** — `crypto.subtle` is used
+only for SHA-256, and the wire is a fixed-keystream XOR with no integrity
+binding. We read the full plaintext fingerprint at the `TextEncoder.encode`
+sink (239 values) and every JS-reachable signal can be edited before encoding;
+the anti-tamper probes watch native-function strings, not the serialize/encode
+sinks. The token itself is **server-issued/sealed** and there is **no
+client-visible pass/fail oracle**, so the client is fully owned but the verdict
+stays server-side (IP/ASN, TLS/HTTP2, high-entropy Client Hints). Private repo,
+unlinked. Crypto-RE: **1** (no real crypto). Resistance: **~55**.
+
+**Status:**
+- 🟢 Read payload: - full plaintext at `TextEncoder.encode` (239 values).
+- 🟢 Tamper with payload: - forge/decode at the sink, undetected.
+- 🔴 Mint token: - server-issued/sealed; no client-visible oracle.
+
+
 ## Also in this project
 
 - [Cross-vendor crack table](https://github.com/JWally/dfp-redteam-tiktok-web/blob/main/CROSS_VENDOR_CRACK_TABLE_2026_10_26.md)
   — the full scored table with per-vendor detail, source-writeup map, and
   cross-cutting takeaways.
-- Private repo, unlinked: ThreatMetrix (listed above).
+- Private repo, unlinked: Button Solutions (listed above).
