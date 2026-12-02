@@ -32,7 +32,7 @@ anti-bot red-teaming project.**
 | 23 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
 | 24 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **4.0** | 3 · 1 · 4 |
 | 25 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 26 | Button Solutions *(private)* | 1 | ~55 | **1.3** | 1 · 1 · 1 |
+| 26 | Button Solutions *(private)* | 1 | ~55 | **2.5** | 2 · 1 · 2 |
 | 27 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
 
 _Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
@@ -458,7 +458,7 @@ Three fraud-decision vendors, client-side recon. **Ravelin** (`ravelinjs` v2.3.0
 
 
 ### Button Solutions — inline anti-bot token (`/hi`) *(private)*
-**Effort (time/RE-depth):** 1 script · 1 work-phase · 1 commit · effort 1.3
+**Effort (time/RE-depth):** 2 scripts · 1 work-phase · 2 commits · effort 2.5
 
 Operator-invited red-team of a rotating anti-bot token product. The `/hi` script
 is a polymorphic, VM-obfuscated ~811 KB blob (~101-opcode stack VM, regenerated
@@ -469,8 +469,11 @@ sink (239 values) and every JS-reachable signal can be edited before encoding;
 the anti-tamper probes watch native-function strings, not the serialize/encode
 sinks. The token itself is **server-issued/sealed** and there is **no
 client-visible pass/fail oracle**, so the client is fully owned but the verdict
-stays server-side (IP/ASN, TLS/HTTP2, high-entropy Client Hints). Private repo,
-unlinked. Crypto-RE: **1** (no real crypto). Resistance: **~55**.
+stays server-side (IP/ASN, TLS/HTTP2, high-entropy Client Hints). **2026-12-02
+re-run:** 101 records decoded; a UA tamper changed the sealed payload; `/talk`
+returned 200 + a fresh cookie for baseline, tampered, garbage and flipped-byte
+bodies (no client oracle). Private repo, unlinked. Crypto-RE: **1** (no real
+crypto). Resistance: **~55**.
 
 **Status:**
 - 🟢 Read payload: - full plaintext at `TextEncoder.encode` (239 values).
