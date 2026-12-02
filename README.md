@@ -28,12 +28,13 @@ anti-bot red-teaming project.**
 | 19 | [NoFraud](https://github.com/JWally/dfp-redteam-nofraud) | 0.5 | ~35 | **8.5** | 4 · 2 · 2 |
 | 20 | [Accertify Device Intelligence (InAuth InBrowser)](https://github.com/JWally/dfp-redteam-accertify-inauth) | 1 | ~40 (client) | **8.3** | 4 · 2 · 1 |
 | 21 | [Verisoul](https://github.com/JWally/dfp-redteam-verisoul) | 9.5 | ~72 | **8.2** | 7 · 1 · 5 |
-| 22 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
-| 23 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
-| 24 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **4.0** | 3 · 1 · 4 |
-| 25 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 26 | Button Solutions *(private)* | 1 | ~55 | **3.0** | 2 · 1 · 4 |
-| 27 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
+| 22 | [CHEQ (Go-to-Market Security)](https://github.com/JWally/dfp-redteam-cheq) | 2 | ~50 (identity) | **7.3** | 3 · 2 · 1 |
+| 23 | [DataDome](https://github.com/JWally/dfp-redteam-datadome) | 2 | ~50 | **5.0** | 4 · 1 · 4 |
+| 24 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
+| 25 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **4.0** | 3 · 1 · 4 |
+| 26 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
+| 27 | Button Solutions *(private)* | 1 | ~55 | **3.0** | 2 · 1 · 4 |
+| 28 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
 
 _Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
 
@@ -254,6 +255,34 @@ is server-side InRisk/InBrowserID scoring + the mobile PermID graph. Crypto-RE:
 - 🟢 Read payload: - full ~200-signal plaintext decoded (fixed 4-byte XOR key) on two live deployments.
 - 🟢 Tamper with payload: - signals flipped, re-encoded, accepted (200).
 - 🟢/🟡 Mint identity: - forged `_cc` cookie ships verbatim + accepted (200); `t`/`_cc-x` remain server-issued.
+
+### [CHEQ (Go-to-Market Security)](https://github.com/JWally/dfp-redteam-cheq) — crypto-RE 2 / resistance ~50 (identity)
+**Effort (time/RE-depth):** 3 scripts · 2 work-phases · 1 commit · effort 7.3
+
+Click-fraud / IVT detection tag (700 enterprise customers, 1M+ domains per
+their marketing), assessed **live**: `melio.com` (primary), newcastle.edu.au,
+vivint.com all emit the chain `ob.cheqzone.com/i/<md5>.js` (165 KB webpack
+engine) → `/ct` (server-issued `tc`/`mon` hex tokens) → XHR `/mon` with `e=<token>`
++ `tc_imp.gif`, plus `dc/1` telemetry. **The engine obfuscation is static and
+reversible**: `On(n,t)=charCode XOR (t||214)`, `Ct(n)=btoa` — recovered from the
+bundle. The `e=` blob is **server-issued** (opaque payload side — client is a
+shuttle), but **identity is client-mintable, proved live**: forged `_cq_duid` /
+`_cq_suid` cookies **ship verbatim** in the next `/ct` beacon (`duid=9.…,
+suid=9.…`) and the server **does not reissue** — fresh device+user identity per
+run by re-seeding two cookies. **Verdict is client-observable**: a clean
+headless run made CHEQ fire `bat.bing.com/…ec=CHEQ&el=Invalid_Users` and
+`facebook.com/tr/…ev=CHEQ` — it classified the session as invalid traffic and
+signalled ad platforms from our browser, so anything defeating the sensor
+flips what gets reported. Design class: server-tokenized payload +
+client-asserted cookie identity (inverse of Fingerprint Pro). Moat: the
+server-side classifier, network layer, ad-click context. Crypto-RE: **2**
+(engine XOR-214+b64 reversible; blob itself server-issued). Resistance: **~50**
+(identity).
+
+**Status:**
+- 🟢 Read payload (engine): - XOR-214 + base64 obfuscation decoded; `/mon` blob is server-issued (opaque).
+- 🟢/🟡 Tamper: - identity cookies forged + shipped verbatim in `/ct`; verdict events (Invalid_Users) client-observable.
+- 🟢 Mint identity: - fresh `_cq_duid`/`_cq_suid` accepted per run; no reissue.
 
 ### [ClearSale](https://github.com/JWally/dfp-redteam-clearsale) — crypto-RE 1 / resistance ~30-35 (client)
 **Effort (time/RE-depth):** 8 scripts · 2 work-phases · 3 commits · effort 12.8
