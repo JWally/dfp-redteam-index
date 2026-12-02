@@ -467,18 +467,20 @@ only for SHA-256, and the wire is a fixed-keystream XOR with no integrity
 binding. We read the full plaintext fingerprint at the `TextEncoder.encode`
 sink (239 values) and every JS-reachable signal can be edited before encoding;
 the anti-tamper probes watch native-function strings, not the serialize/encode
-sinks. The token itself is **server-issued/sealed** and there is **no
-client-visible pass/fail oracle**, so the client is fully owned but the verdict
+sinks. **No working token was obtained:** `/talk` returns 200 + a `Set-Cookie`
+but an empty body, for baseline, tampered, garbage and flipped-byte payloads.
+The visible `button` value is a **hard-coded bootstrap token from the bundle**
+(`dispatchButtonEvent('2hsq…')`), identical across runs; the success path
+expects `json.button` / `json.data`, which never arrives. There is no
+client-visible pass/fail oracle, so the client is fully owned but the verdict
 stays server-side (IP/ASN, TLS/HTTP2, high-entropy Client Hints). **2026-12-02
-re-run:** 101 records decoded; a UA tamper changed the sealed payload; `/talk`
-returned 200 + a fresh cookie for baseline, tampered, garbage and flipped-byte
-bodies (no client oracle). Private repo, unlinked. Crypto-RE: **1** (no real
-crypto). Resistance: **~55**.
+re-run:** 101 records decoded; a UA tamper changed the sealed payload. Private
+repo, unlinked. Crypto-RE: **1** (no real crypto). Resistance: **~55**.
 
 **Status:**
 - 🟢 Read payload: - full plaintext at `TextEncoder.encode` (239 values).
 - 🟢 Tamper with payload: - forge/decode at the sink, undetected.
-- 🔴 Mint token: - server-issued/sealed; no client-visible oracle.
+- 🔴 Mint token: - no working token; hard-coded bootstrap token only; `/talk` returns an empty body + no oracle.
 
 
 ## Also in this project
