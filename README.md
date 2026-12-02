@@ -32,7 +32,7 @@ anti-bot red-teaming project.**
 | 23 | [Binance](https://github.com/JWally/dfp-redteam-binance) | 5 | ~62 | **4.0** | 3 · 1 · 4 |
 | 24 | [Cloudflare Turnstile](https://github.com/JWally/dfp-redteam-turnstile) | n/a | ~70 | **4.0** | 3 · 1 · 4 |
 | 25 | [Riskified](https://github.com/JWally/dfp-redteam-riskified) | 5 | ~55 | **3.8** | 3 · 1 · 3 |
-| 26 | Button Solutions *(private)* | 1 | ~55 | **2.5** | 2 · 1 · 2 |
+| 26 | Button Solutions *(private)* | 1 | ~55 | **3.0** | 2 · 1 · 4 |
 | 27 | [Ravelin / Socure / Deduce](https://github.com/JWally/dfp-redteam-fraud-sensors) | n/a | ~45 | **0.2** | 0 · 0 · 1 |
 
 _Effort = repo-observable time / RE-depth: scripts + 4×(work-phases−1) + commits÷4. No writeup-size term (verbosity ≠ difficulty). Crypto-RE grade ≠ effort: Verisoul keeps 9.5 grade but ~8 effort; Stytch (38 tools, one dense phase) is the hardest single-client break._
@@ -458,7 +458,7 @@ Three fraud-decision vendors, client-side recon. **Ravelin** (`ravelinjs` v2.3.0
 
 
 ### Button Solutions — inline anti-bot token (`/hi`) *(private)*
-**Effort (time/RE-depth):** 2 scripts · 1 work-phase · 2 commits · effort 2.5
+**Effort (time/RE-depth):** 2 scripts · 1 work-phase · 4 commits · effort 3.0
 
 Operator-invited red-team of a rotating anti-bot token product. The `/hi` script
 is a polymorphic, VM-obfuscated ~811 KB blob (~101-opcode stack VM, regenerated
@@ -467,20 +467,19 @@ only for SHA-256, and the wire is a fixed-keystream XOR with no integrity
 binding. We read the full plaintext fingerprint at the `TextEncoder.encode`
 sink (239 values) and every JS-reachable signal can be edited before encoding;
 the anti-tamper probes watch native-function strings, not the serialize/encode
-sinks. **No working token was obtained:** `/talk` returns 200 + a `Set-Cookie`
-but an empty body, for baseline, tampered, garbage and flipped-byte payloads.
-The visible `button` value is a **hard-coded bootstrap token from the bundle**
-(`dispatchButtonEvent('2hsq…')`), identical across runs; the success path
-expects `json.button` / `json.data`, which never arrives. There is no
-client-visible pass/fail oracle, so the client is fully owned but the verdict
-stays server-side (IP/ASN, TLS/HTTP2, high-entropy Client Hints). **2026-12-02
-re-run:** 101 records decoded; a UA tamper changed the sealed payload. Private
-repo, unlinked. Crypto-RE: **1** (no real crypto). Resistance: **~55**.
+sinks. **Live deployment (`noblepack.co.uk`, 2026-12-02):** `/talk` returned
+`{"data":"","button":"3uid…"}` — a **3,232-char server-issued token**, also set
+as the `button` cookie. The hermetic replay returned an empty body (CORS/harness
+artifact); the visible 2,184-char value there is only the hard-coded bootstrap.
+There is no client-visible pass/fail oracle, so the client is fully owned but
+the verdict stays server-side (IP/ASN, TLS/HTTP2, high-entropy Client Hints).
+**2026-12-02 run:** 101 records decoded; a UA tamper changed the sealed payload.
+Private repo, unlinked. Crypto-RE: **1** (no real crypto). Resistance: **~55**.
 
 **Status:**
 - 🟢 Read payload: - full plaintext at `TextEncoder.encode` (239 values).
 - 🟢 Tamper with payload: - forge/decode at the sink, undetected.
-- 🔴 Mint token: - no working token; hard-coded bootstrap token only; `/talk` returns an empty body + no oracle.
+- 🔴 Mint token: - server-issued (live 3,232-char token observed on noblepack.co.uk); not client-mintable.
 
 
 ## Also in this project
