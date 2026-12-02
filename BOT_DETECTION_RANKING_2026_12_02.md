@@ -97,6 +97,47 @@ story — the server *accepts whatever the client asserts*:
 
 ---
 
+## Automation detection — who catches Selenium/Playwright/headless (evidence-based)
+
+Separate from generic "bot scoring": did the vendor flag *us*, meaning
+our automation (headless Chromium / Playwright), and can we tell? Yes — we
+were the automation, so every vendor in this project was tested against one.
+
+### Proven automation catchers (we have direct evidence)
+
+| Vendor | Evidence we are automation | Method (what they do) | Honest caveat |
+|---|---|---|---|
+| **HUMAN / PerimeterX** | **Blocked us outright**: *"Access denied because we believe you are using automation tools…"* | Inputs observed: `UA: …HeadlessChrome`, WebGL renderer = **SwiftShader** via a **GPU float-precision shader probe** (`UNMASKED_RENDERER` reports software GL headless), synthetic `effectiveType`/`rtt:0`, launch-signature + cross-session correlation | The block was real and explicit — the strongest automation-detection proof in the project. It's also the *noisiest* (UA-level tell), so a clean-launch automation may slip further. |
+| **ThreatMetrix** | Oracle read-back: headless → `lie_count: 3`, `anomalies.MAJOR: [UA/appVersion/userAgentData.platform scope mismatch]`; **clean-launch real Chrome (same IP) → 0 lies, 0 anomalies** | Cross-checks the browser's *own story* (scope mismatches), measured-vs-computed timezone, private-browsing false positive; launch signature, not a flag | Best-sampled detection: the differential control proves it's the launch signature, not IP. Server-side scoring = not tamperable from our side. |
+| **Signifyd (Oak)** | `navigator.webdriver: true`, `anomalies.totalLies: 2`, worker-scope scope mismatches | Collects worker + main-scope webdriver flags, lies/anomalies, renderer, UA scope | **It detects, then we defeated it**: flipped `webdriver→false`, cleared `totalLies→0`, re-sealed (AES-GCM + ECDSA re-signed by the *client* library) → server **200**. Detection is client-computed, so a coherent tampered profile passes. |
+| **ClickGUARD** | Collects `webdriver`, headless/automation probe fields, UA-CH mismatch checks in its signal body | Automation flags are part of the 31 KB fingerprint; verdict server-anchored (0.86 confirmed_bot constant from our estate) | We could not observe the automation signal *changing* the verdict — the score didn't move from any UA/proxy/signal set. |
+| **Anura** | `403 Instance disabled` on our instance id | Hard domain/IP-instance lock before any profiling | Blocked us, but the mechanism looks like instance binding, not an automation verdict — can't tell which. |
+| **Arkose / hCaptcha / Kasada / Turnstile** | (no observed verdict) | challenge/session issuance gated server-side | unobserved; we never got a score or a lie we could attribute to automation. |
+
+### The universal failure mode we exploited
+
+The recurring (and exploitable) gap across the fleet: **clients that compute
+automation flags but self-sign the payload** (Signifyd Oak, TMX's asset when
+the oracle is absent, ClickCease/TrafficGuard/Spider AF plaintext beacons).
+If the tamper-and-reseal accepts (Oak: 200 after `webdriver:false` +
+`totalLies:0`), then "automation detection" is only **collection + a server
+that trusts the client's truthfulness** — real detection needs server-side
+verification of the story (TMX's scope cross-checks + HMAC/ECDSA ids issued
+server-side, HUMAN's edge block + renderer/sharder facts the client can't
+fake from SwiftShader).
+
+### What "good automation detection" does (distilled from the winners)
+1. **Server-side scope cross-checks** (TMX): flag *inconsistent* browser
+   stories (UA vs appVersion vs client-hints platform), not single flags.
+2. **Hardware facts the client can't fake** (HUMAN): GPU float-precision
+   shader results, real network effectiveType — SwiftShader/headless GL is
+   visible server-side and unspoofable from JS.
+3. **Launch signature, not flags** (TMX clean-launch control): the whole
+   environment's coherence, evaluated server-side.
+4. **Signed/issued identity + verdict that never reaches the client** — so
+   even a detected-automation payload can't be cleaned and re-sealed
+   (Oak's lesson: client-reseal must be impossible).
+
 ## The reusable pattern — what "good" vendors actually do
 
 From Tier 1 (observed) + Tier 2 (likely):
