@@ -2,7 +2,7 @@
   "name": "dfp-redteam-index",
   "version": "0.1.0",
   "private": true,
-  "description": "Link page / index for the DFP & anti-bot red-team vendor writeups: public vendor repos incl. Stytch and Oscilar + private Button Solutions, per-vendor blurb + payload-observed/tamper/mintable flags + crack difficulty scores (2026-12-02)",
+  "description": "Index of device fingerprinting and bot detection studies, with reviewed complexity grades and observed outcomes.",
   "scripts": {},
   "dependencies": {}
 }
