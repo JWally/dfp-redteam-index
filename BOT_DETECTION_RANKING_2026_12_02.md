@@ -22,7 +22,7 @@ A storefront denied access and named automation as the reason. Other services re
 
 ## Where the record stops
 
-Keyring Oak recorded two browser inconsistencies and a collector acknowledgement. Sift likewise returned HTTP 200 for a tracking request. Neither report contained the merchant’s decision. [Oak measurements][oak-capture] · [Oak response][oak-receipt] · [Sift capture][sift]
+Keyring recorded two browser inconsistencies and a collector acknowledgement. Sift likewise returned HTTP 200 for a tracking request. Neither report contained the merchant’s decision. [Keyring measurements][keyring-capture] · [Keyring response][keyring-receipt] · [Sift capture][sift]
 
 A disabled Anura instance returned HTTP 403 before profiling began. In the Turnstile exercise, public test keys prescribed the outcomes in advance. These runs give no measure of production classification accuracy. [Anura run][anura] · [Turnstile test scope][turnstile]
 
@@ -36,8 +36,8 @@ A disabled Anura instance returned HTTP 403 before profiling began. In the Turns
 [clickguard-action]: https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f0109a9f99633b8d2a41d3c80f42db62e3208/CLICKFRAUD_ROUND2_2026_12_02.md#L78-L85
 [fingerprint-scores]: https://github.com/JWally/dfp-redteam-fingerprint-pro/blob/c2e410a12e9138711de30657152ae3d674e79abe/FINGERPRINT_PRO_LIVEKEY_2026_10_31.md#L65-L79
 [tmx-comparison]: https://github.com/JWally/dfp-redteam-threatmetrix/blob/cf1bcf54feef9f6c2f48e0ffb3c6bf40d64069a6/THREATMETRIX_ASSESSMENT_2026_11_01.md#L107-L117
-[oak-capture]: https://github.com/JWally/dfp-redteam-keyring-oak/blob/470c9208c3c126c9a23903216b665c1e400bd806/OAK_LIVE_MITM_2026_12_01.md#L65-L76
-[oak-receipt]: https://github.com/JWally/dfp-redteam-keyring-oak/blob/470c9208c3c126c9a23903216b665c1e400bd806/OAK_LIVE_MITM_2026_12_01.md#L96-L107
+[keyring-capture]: https://github.com/JWally/dfp-redteam-keyring-oak/blob/470c9208c3c126c9a23903216b665c1e400bd806/OAK_LIVE_MITM_2026_12_01.md#L65-L76
+[keyring-receipt]: https://github.com/JWally/dfp-redteam-keyring-oak/blob/470c9208c3c126c9a23903216b665c1e400bd806/OAK_LIVE_MITM_2026_12_01.md#L96-L107
 [sift]: https://github.com/JWally/dfp-redteam-sift/blob/f73a4f7189de08d07ece8eecfa4ec7427daf990b/SIFT_LIVE_DEPLOYMENTS_2026_11_01.md#L37-L53
 [anura]: https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f0109a9f99633b8d2a41d3c80f42db62e3208/README.md#L13-L27
 [turnstile]: https://github.com/JWally/dfp-redteam-turnstile/blob/b06964e1b46794b9756938a0676a3771428bbac1/README.md#L46-L52

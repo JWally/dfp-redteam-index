@@ -6,55 +6,54 @@ A collector’s HTTP 200 establishes receipt. A claim that a site allowed or blo
 
 ## Exercise index
 
-The table covers 45 exercises in 35 repositories as of December 3, 2026. **Original** is the study’s first published numeric grade. **Reviewed** scores the work demonstrated on client-side encodings, cryptography and proof code on a scale of 1–10. Numeric grades run highest first. Ties and studies without numeric grades are alphabetical. [Grading notes](#grading-notes)
+The table covers 44 exercises in 34 repositories as of December 3, 2026. The **reviewed grade** measures work on client-side encodings, cryptography and proof code on a scale of 1–10. Numeric grades run highest first. Ties and studies without numeric grades are alphabetical. [Grading notes](#grading-notes)
 
-| Exercise | Original | Reviewed | Client-side finding | Service or site outcome |
-| --- | ---: | ---: | --- | --- |
-| [TikTok web][tiktok] | 9.5 | 9 | The signing virtual machine and its wrappers ran together. Part of the signed payload remained opaque. | All API calls terminated locally. |
-| [Stytch][stytch] | 9 | 8 | Tracing the compiled client revealed how to decrypt the telemetry across multiple captures. | Submissions went to a local receiver. [Test scope][stytch-scope] |
-| [Verisoul][verisoul] | 9.5 | 8 | An independent decoder matched a capture byte for byte. A December trace recorded two 212-field reports in one page load. [Trace][verisoul-trace] | The trace used a local receiver. |
-| [Castle][castle] | 8 | 7 | The outer token could be decoded and rebuilt. Several inner fields still used an unresolved encoding. | The study did not verify how the risk service scored the token. [Scope][castle-limit] |
-| [Forter][forter] | 7 | 7 | The decoder recovered the event data and the encoder rebuilt a changed event in the original format. | Local round trip only. |
-| [Oscilar][oscilar] | 7.5 | 7 | The reconstructed cipher state matched the first output block. Later blocks diverged. | A local receiver handled the SDK traffic. [Test scope][oscilar-scope] |
-| [Arkose Labs (FunCaptcha)][arkose] | 7 | 5 | Recomputed hashes matched the integrity fields. Forty-seven controlled variations linked browser inputs to fingerprint fields. | The original and altered requests both received HTTP 400 in the test context. [Responses][arkose-response] |
-| [ClickGUARD][clickguard] | — | 5 | An independent implementation matched the WebAssembly proof-of-work calculation on four test cases. | The widget returned `confirmed_bot` at `0.86` throughout the test. [Responses][clickguard-label] |
-| [Fingerprint Pro][fingerprint] | — | 4 | The capture contained 153 top-level fields, including 145 numbered signal records. The outer encoding was partly understood. [Captured record][fingerprint-record] | The server returned suspect scores of 37 and 51 in a separate comparison. [Scores][fingerprint-scores] |
-| [HUMAN Security (PerimeterX)][human] | 4 | 4 | Decoding the transport exposed 189 signals. About 75 were identified by name. | One storefront explicitly blocked automation. A different deployment served the article. [Block][human-block] · [Article][human-page] |
-| [SEON][seon] | 7 | 4 | The obfuscated client yielded a readable fingerprint record before encryption. The custom cipher remains unresolved. | Collection ran locally. |
-| [Akamai Bot Manager][akamai] | 3 | 3 | About 90 fields were visible before encryption. The outer message format was identified. | The service issued session cookies. Its risk decision was unobserved. |
-| [DataDome][datadome] | 2 | 3 | The decoder recovered fields from v5.6.6. It failed on v5.11.2, which remains unrated. | The later collector issued a cookie. Access to a protected resource was untested. [Response][datadome-response] |
-| [Kraken Pro][kraken] | 6 | 3 | The reconstructed proof-of-work calculation passed synthetic challenges. | A live challenge required an authenticated session. |
-| [Riskified][riskified] | 5 | 3 | Encoding and then decoding a reconstructed event returned identical JSON. | The test ran locally. [Test scope][riskified-limit] |
-| [ThreatMetrix][threatmetrix] | — | 3 | One beacon encoding passed a round-trip check. A later deployment yielded a partially decoded profile message. [Follow-up][tmx-deployment] | The test integration reported three inconsistencies on one launch and zero on another. [Profiles][tmx-comparison] |
-| [Button Solutions][button] (private) | 1 | 2 | The decoder recovered 101 browser records. [Public summary][button-public] | The service issued a cookie. The run stopped before a page-access decision. |
-| [CHEQ][cheq] | 2 | 2 | The client’s string encoding was recovered. A separate server-issued token stayed opaque. | On a headless run, the browser sent the ad platform an `Invalid_User` event. [Event][cheq-event] |
-| [ClearSale][clearsale] | 1 | 2 | Recomputing the graphics renderer hash produced the exact value sent by the SDK. | The sandbox collector acknowledged changed reports with HTTP 200. [Responses][clearsale-response] |
-| [Keyring Oak][oak] | 6 | 2 | The method used in development also recovered the deployed SDK’s device report. | The live collector acknowledged a changed report with HTTP 200. |
-| [Accertify (InAuth InBrowser)][accertify] | 1 | 1 | A single fixed encoding accounted for the device fields captured on two deployments. | The collector acknowledged a changed report with HTTP 200. |
-| [Adscore][adscore] | — | N/A | The browser received its server-observed IP address and a hash. | Reading the score required API credentials. |
-| [Anura][anura] | — | Unrated | The disabled instance prevented a payload capture. | HTTP 403 with `Instance disabled`. |
-| [Binance][binance] | 5 | N/A | Changing browser inputs changed the fingerprint hash. The calculation itself was not reconstructed. | No account or risk decision was observed. |
-| [ClickCease][clickcease] | — | N/A | The conversion report contained a referrer, a fingerprint field and time spent. | HTTP 204 with an empty body. |
-| [ClickPatrol][clickpatrol] | — | N/A | The tracking request exposed the visitor and session IDs. | The collector acknowledged the request with HTTP 200. |
-| [Cloudflare Turnstile][turnstile] | — | N/A | The widget ran with public test keys. | The keys prescribed the outcomes. Production verification was outside scope. |
-| [Coinbase][coinbase] | — | N/A | The exchange bundles inspected in the study used a device ID for analytics. | The public site presented a Cloudflare challenge. |
-| [Deduce][deduce] | — | N/A | The documented integration used a browser pixel for collection. | The risk API runs server to server. The exercise reviewed its documentation. |
-| [DoubleVerify][doubleverify] | — | N/A | The publisher tag exposed readable brand-safety and viewability data. | The impression request received HTTP 204. |
-| [hCaptcha][hcaptcha] | — | Unrated | The study identified the encrypted challenge request and the module that handled it. The request contents stayed opaque. | The challenge rendered. The exercise ended without a solved token. [Widget run][hcaptcha-run] |
-| [iovation (TruValidate)][iovation] | 1 | N/A / Unrated | The device signals were readable JSON (N/A). A separate device fingerprint remained sealed (unrated). | The service issued the session identifier. The merchant risk decision was unobserved. |
-| [Kasada][kasada] | 4 | N/A | The token under review came from the server, so issuance required no client-side reconstruction. | A fresh integrity token was returned. Its use for a protected application action was untested. |
-| [Keyring OICU (development)][oicu] | 2 | — | The development test traced the signed device report. [Original grade][oicu-original] | The test integration returned a new device ID. The risk decision was unmeasured. |
-| [Kount][kount] | 0.5 | N/A | The test collector received plaintext device fields alongside a separate device identifier. | The service validated the identifier. Merchant risk scoring was outside scope. |
-| [Lunio][lunio] | — | Unrated | The client script required an account. No payload was captured. | The score request received HTTP 403. |
-| [New York Times (DataDome integration)][nyt] | — | N/A | The site integration used DataDome at the edge and a separate server-side paywall meter. | An automated launch received HTTP 403. A normally launched Chrome session loaded the page. |
-| [NoFraud][nofraud] | 0.5 | N/A | The device report was plaintext JSON with hashes of browser measurements. | The collector issued a fresh identifier. The merchant decision was unobserved. [Response][nofraud-response] |
-| [Ravelin][ravelin] | — | N/A | The published SDK generates a device ID in the browser. Card-data encryption belongs to a separate module. | Source review only. |
-| [reCAPTCHA v2 (EveryDollar)][recaptcha] | — | N/A | The study followed the checkbox challenge in EveryDollar’s hosted login. | The interaction ended without a solved token. |
-| [Sardine][sardine] (private) | — | — | The report covers device fingerprinting and behavioral telemetry in the web SDK. | Local collection study. |
-| [Sift][sift] | — | N/A | The device ID and browser fields were readable in the tracking request. | The collector returned HTTP 200. No merchant risk score was recorded. |
-| [Socure][socure] | — | Unrated | The public SDK exposed the session-token interface. | A live capture required a tenant key. |
-| [Spider AF][spider] | — | N/A | The tracking request carried readable browser and page fields. | The service returned instructions for which advertising tags to run. |
-| [TrafficGuard][trafficguard] | — | N/A | The device report included an explicit headless-browser flag. | The collector acknowledged a changed report with HTTP 200. |
+| Exercise | Reviewed | Client-side finding | Service or site outcome |
+| --- | ---: | --- | --- |
+| [TikTok web][tiktok] | 9 | The signing virtual machine and its wrappers ran together. Part of the signed payload remained opaque. | All API calls terminated locally. |
+| [Stytch][stytch] | 8 | Tracing the compiled client revealed how to decrypt the telemetry across multiple captures. | Submissions went to a local receiver. [Test scope][stytch-scope] |
+| [Verisoul][verisoul] | 8 | An independent decoder matched a capture byte for byte. A December trace recorded two 212-field reports in one page load. [Trace][verisoul-trace] | The trace used a local receiver. |
+| [Castle][castle] | 7 | The outer token could be decoded and rebuilt. Several inner fields still used an unresolved encoding. | The study did not verify how the risk service scored the token. [Scope][castle-limit] |
+| [Forter][forter] | 7 | The decoder recovered the event data and the encoder rebuilt a changed event in the original format. | Local round trip only. |
+| [Oscilar][oscilar] | 7 | The reconstructed cipher state matched the first output block. Later blocks diverged. | A local receiver handled the SDK traffic. [Test scope][oscilar-scope] |
+| [Arkose Labs (FunCaptcha)][arkose] | 5 | Recomputed hashes matched the integrity fields. Forty-seven controlled variations linked browser inputs to fingerprint fields. | The original and altered requests both received HTTP 400 in the test context. [Responses][arkose-response] |
+| [ClickGUARD][clickguard] | 5 | An independent implementation matched the WebAssembly proof-of-work calculation on four test cases. | The widget returned `confirmed_bot` at `0.86` throughout the test. [Responses][clickguard-label] |
+| [Fingerprint Pro][fingerprint] | 4 | The capture contained 153 top-level fields, including 145 numbered signal records. The outer encoding was partly understood. [Captured record][fingerprint-record] | The server returned suspect scores of 37 and 51 in a separate comparison. [Scores][fingerprint-scores] |
+| [HUMAN Security (PerimeterX)][human] | 4 | Decoding the transport exposed 189 signals. About 75 were identified by name. | One storefront explicitly blocked automation. A different deployment served the article. [Block][human-block] · [Article][human-page] |
+| [SEON][seon] | 4 | The obfuscated client yielded a readable fingerprint record before encryption. The custom cipher remains unresolved. | Collection ran locally. |
+| [Akamai Bot Manager][akamai] | 3 | About 90 fields were visible before encryption. The outer message format was identified. | The service issued session cookies. Its risk decision was unobserved. |
+| [DataDome][datadome] | 3 | The decoder recovered fields from v5.6.6. It failed on v5.11.2, which remains unrated. | The later collector issued a cookie. Access to a protected resource was untested. [Response][datadome-response] |
+| [Kraken Pro][kraken] | 3 | The reconstructed proof-of-work calculation passed synthetic challenges. | A live challenge required an authenticated session. |
+| [Riskified][riskified] | 3 | Encoding and then decoding a reconstructed event returned identical JSON. | The test ran locally. [Test scope][riskified-limit] |
+| [ThreatMetrix][threatmetrix] | 3 | One beacon encoding passed a round-trip check. A later deployment yielded a partially decoded profile message. [Follow-up][tmx-deployment] | The test integration reported three inconsistencies on one launch and zero on another. [Profiles][tmx-comparison] |
+| [CHEQ][cheq] | 2 | The client’s string encoding was recovered. A separate server-issued token stayed opaque. | On a headless run, the browser sent the ad platform an `Invalid_User` event. [Event][cheq-event] |
+| [ClearSale][clearsale] | 2 | Recomputing the graphics renderer hash produced the exact value sent by the SDK. | The sandbox collector acknowledged changed reports with HTTP 200. [Responses][clearsale-response] |
+| [Keyring][keyring] | 2 | The method used in development also recovered the deployed SDK’s device report. | The live collector acknowledged a changed report with HTTP 200. |
+| [Accertify (InAuth InBrowser)][accertify] | 1 | A single fixed encoding accounted for the device fields captured on two deployments. | The collector acknowledged a changed report with HTTP 200. |
+| [Adscore][adscore] | N/A | The browser received its server-observed IP address and a hash. | Reading the score required API credentials. |
+| [Anura][anura] | Unrated | The disabled instance prevented a payload capture. | HTTP 403 with `Instance disabled`. |
+| [Binance][binance] | N/A | Changing browser inputs changed the fingerprint hash. The calculation itself was not reconstructed. | No account or risk decision was observed. |
+| [ClickCease][clickcease] | N/A | The conversion report contained a referrer, a fingerprint field and time spent. | HTTP 204 with an empty body. |
+| [ClickPatrol][clickpatrol] | N/A | The tracking request exposed the visitor and session IDs. | The collector acknowledged the request with HTTP 200. |
+| [Cloudflare Turnstile][turnstile] | N/A | The widget ran with public test keys. | The keys prescribed the outcomes. Production verification was outside scope. |
+| [Coinbase][coinbase] | N/A | The exchange bundles inspected in the study used a device ID for analytics. | The public site presented a Cloudflare challenge. |
+| [Deduce][deduce] | N/A | The documented integration used a browser pixel for collection. | The risk API runs server to server. The exercise reviewed its documentation. |
+| [DoubleVerify][doubleverify] | N/A | The publisher tag exposed readable brand-safety and viewability data. | The impression request received HTTP 204. |
+| [hCaptcha][hcaptcha] | Unrated | The study identified the encrypted challenge request and the module that handled it. The request contents stayed opaque. | The challenge rendered. The exercise ended without a solved token. [Widget run][hcaptcha-run] |
+| [iovation (TruValidate)][iovation] | N/A / Unrated | The device signals were readable JSON (N/A). A separate device fingerprint remained sealed (unrated). | The service issued the session identifier. The merchant risk decision was unobserved. |
+| [Kasada][kasada] | N/A | The token under review came from the server, so issuance required no client-side reconstruction. | A fresh integrity token was returned. Its use for a protected application action was untested. |
+| [Keyring OICU (development)][oicu] | — | The development test traced the signed device report. | The test integration returned a new device ID. The risk decision was unmeasured. |
+| [Kount][kount] | N/A | The test collector received plaintext device fields alongside a separate device identifier. | The service validated the identifier. Merchant risk scoring was outside scope. |
+| [Lunio][lunio] | Unrated | The client script required an account. No payload was captured. | The score request received HTTP 403. |
+| [New York Times (DataDome integration)][nyt] | N/A | The site integration used DataDome at the edge and a separate server-side paywall meter. | An automated launch received HTTP 403. A normally launched Chrome session loaded the page. |
+| [NoFraud][nofraud] | N/A | The device report was plaintext JSON with hashes of browser measurements. | The collector issued a fresh identifier. The merchant decision was unobserved. [Response][nofraud-response] |
+| [Ravelin][ravelin] | N/A | The published SDK generates a device ID in the browser. Card-data encryption belongs to a separate module. | Source review only. |
+| [reCAPTCHA v2 (EveryDollar)][recaptcha] | N/A | The study followed the checkbox challenge in EveryDollar’s hosted login. | The interaction ended without a solved token. |
+| [Sardine][sardine] (private) | — | The report covers device fingerprinting and behavioral telemetry in the web SDK. | Local collection study. |
+| [Sift][sift] | N/A | The device ID and browser fields were readable in the tracking request. | The collector returned HTTP 200. No merchant risk score was recorded. |
+| [Socure][socure] | Unrated | The public SDK exposed the session-token interface. | A live capture required a tenant key. |
+| [Spider AF][spider] | N/A | The tracking request carried readable browser and page fields. | The service returned instructions for which advertising tags to run. |
+| [TrafficGuard][trafficguard] | N/A | The device report included an explicit headless-browser flag. | The collector acknowledged a changed report with HTTP 200. |
 
 ## Grading notes
 
@@ -63,9 +62,7 @@ The table covers 45 exercises in 35 repositories as of December 3, 2026. **Origi
 - **6–8** requires substantial reconstruction of compiled code, a cipher or a token format, checked against captures or a local round trip.
 - **9–10** requires several interdependent layers to run together and reproduce the client’s output.
 
-**N/A** means the part examined required no cryptographic reconstruction. **Unrated** means a relevant component remained unresolved or inaccessible. A dash means there is no individual grade on record for that column.
-
-The earlier scorecard preserves the original resistance estimates and the separate workload calculation based on scripts, phases and commits. Some workloads cover several vendors in one repository. [Historical scorecard][history]
+**N/A** means the part examined required no cryptographic reconstruction. **Unrated** means a relevant component remained unresolved or inaccessible. A dash means the exercise has no reviewed grade on record.
 
 [tiktok]: https://github.com/JWally/dfp-redteam-tiktok-web/blob/42786bccc1789ea97e0fd4f39e32063601995c5a/TIKTOK_GNARLY_RUNNER_2026_10_26.md#L62-L74
 [stytch]: https://github.com/JWally/dfp-redteam-stytch/blob/9418c90323f125463cdf2b4b866decc63d344a08/README.md#L15-L36
@@ -97,13 +94,11 @@ The earlier scorecard preserves the original resistance estimates and the separa
 [threatmetrix]: https://github.com/JWally/dfp-redteam-threatmetrix/blob/cf1bcf54feef9f6c2f48e0ffb3c6bf40d64069a6/README.md#L58-L68
 [tmx-deployment]: https://github.com/JWally/dfp-redteam-threatmetrix/blob/cf1bcf54feef9f6c2f48e0ffb3c6bf40d64069a6/TMX_ALOYOGA_LIVE_2026_12_02.md#L96-L110
 [tmx-comparison]: https://github.com/JWally/dfp-redteam-threatmetrix/blob/cf1bcf54feef9f6c2f48e0ffb3c6bf40d64069a6/THREATMETRIX_ASSESSMENT_2026_11_01.md#L107-L117
-[button]: https://github.com/JWally/dfp-redteam-button-solutions/blob/56ca27cfee7483148232b804a88f3ef73294262e/runs/2026-12-02/RUN.md#L96-L107
-[button-public]: https://github.com/JWally/dfp-redteam-index/blob/45ea2b61a2fb6923b01cfdb9214f66b153742256/README.md#L39
 [cheq]: https://github.com/JWally/dfp-redteam-cheq/blob/a5949d1ba7a22cf4b19fc9662b3b878dfa097c94/README.md#L26-L33
 [cheq-event]: https://github.com/JWally/dfp-redteam-cheq/blob/a5949d1ba7a22cf4b19fc9662b3b878dfa097c94/CHEQ_LIVE_2026_12_01.md#L76-L88
 [clearsale]: https://github.com/JWally/dfp-redteam-clearsale/blob/1ce6df38b972946477b633cf6f4c3016a1a9f275/CLEARSALE_BREAK_2026_11_02.md#L82-L108
 [clearsale-response]: https://github.com/JWally/dfp-redteam-clearsale/blob/1ce6df38b972946477b633cf6f4c3016a1a9f275/CLEARSALE_BREAK_2026_11_02.md#L61-L66
-[oak]: https://github.com/JWally/dfp-redteam-keyring-oak/blob/470c9208c3c126c9a23903216b665c1e400bd806/README.md#L5-L24
+[keyring]: https://github.com/JWally/dfp-redteam-keyring-oak/blob/470c9208c3c126c9a23903216b665c1e400bd806/README.md#L5-L24
 [accertify]: https://github.com/JWally/dfp-redteam-accertify-inauth/blob/6e301ef30b2840863c1ec0fdb58d48a77fe2dc8e/README.md#L14-L29
 [adscore]: https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f0109a9f99633b8d2a41d3c80f42db62e3208/CLICKFRAUD_ROUND2_2026_12_02.md#L47-L57
 [anura]: https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f0109a9f99633b8d2a41d3c80f42db62e3208/README.md#L13-L27
@@ -119,7 +114,6 @@ The earlier scorecard preserves the original resistance estimates and the separa
 [iovation]: https://github.com/JWally/dfp-redteam-iovation-truvalidate/blob/5792d21ebd5abc5ae4cc0bdfd6c24fa2b43e15ff/IOVATION_TRUVALIDATE_2026_12_01.md#L83-L92
 [kasada]: https://github.com/JWally/dfp-redteam-kasada/blob/b1e6a96c4e2dd99b5d5c7c7b36fed2a6a64dbeaa/KASADA_DEEP_CT_MINT_2026_11_01.md#L61-L62
 [oicu]: https://github.com/JWally/dfp-redteam-keyring-oicu/blob/a0cbbaf43d95225033816ecf2525e02484aa474a/README.md#L7-L33
-[oicu-original]: https://github.com/JWally/dfp-redteam-tiktok-web/blob/42786bccc1789ea97e0fd4f39e32063601995c5a/CROSS_VENDOR_CRACK_TABLE_2026_10_26.md#L40
 [kount]: https://github.com/JWally/dfp-redteam-kount/blob/d7f41009840c3d99bb661eaa047194974fed8a2c/KOUNT_BREAK_2026_11_02.md#L83-L91
 [lunio]: https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f0109a9f99633b8d2a41d3c80f42db62e3208/CLICKFRAUD_ROUND2_2026_12_02.md#L272-L276
 [nyt]: https://github.com/JWally/dfp-redteam-nytimes/blob/c89abfed3711635e3122eb7b158577f69ecca32b/NYTIMES_ASSESSMENT_2026_10_31.md#L19-L33
@@ -132,4 +126,3 @@ The earlier scorecard preserves the original resistance estimates and the separa
 [socure]: https://github.com/JWally/dfp-redteam-fraud-sensors/blob/aa489048680faaecaaf9067003cdffd5b739777b/README.md#L32-L43
 [spider]: https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f0109a9f99633b8d2a41d3c80f42db62e3208/README.md#L72-L90
 [trafficguard]: https://github.com/JWally/dfp-redteam-clickfraud/blob/8d9f0109a9f99633b8d2a41d3c80f42db62e3208/README.md#L29-L45
-[history]: https://github.com/JWally/dfp-redteam-index/blob/45ea2b61a2fb6923b01cfdb9214f66b153742256/README.md#L6-L48
