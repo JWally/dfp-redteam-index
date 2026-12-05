@@ -1,78 +1,99 @@
-# Device Fingerprinting & Bot Detection — Field Atlas
+# Fraud Prevention, Bot Detection & Device Fingerprinting — Field Atlas
 
-Forty-four production browser sensors. Thirty-four repositories. One quarter of authorized, own-stack teardown — every exercise read-only, behind our own receiver, or against our own test stack. No merchant credentials, no third party touched, no traffic forwarded to a vendor.
+Forty-four production browser sensors. Thirty-four repositories. One quarter of live teardowns — pulling apart how modern **fraud prevention** actually works under the hood, what held when we pushed on it, and what shattered in an afternoon.
 
-The result was lopsided in ways we didn't expect. The most expensive client code in the corpus isn't where the security is. The cheapest — a hash the size of a hash, a cookie the server signed — is. And several vendors ship genuinely beautiful engineering that a motivated attacker can walk around in an afternoon because the *server never closes the loop*.
+The result was lopsided in ways we didn't expect. The most expensive client code in the corpus isn't where the security is. The cheapest — a network-bound signal, a server-signed cookie, a verified hash — is. And several vendors ship genuinely clever client engineering that an attacker can walk right around because *the server never closes the loop*.
 
-Every claim below carries one of four tags:
+### The stack this atlas maps
 
-**HELD** — the mechanism survived us. **BENT** — it partially held; some of it was real. **BROKE** — we got around it. **UNOBSERVED / THEATER** — we read it all and still couldn't observe a merchant decision, or the mechanism classically computes a result nobody ever verifies.
+**Fraud prevention is the overarching game** — stopping automated abuse, credential stuffing, card testing, multi-accounting, and click/ad fraud. Everything in this corpus sits somewhere on the same vertical stack, ordered from hardest-to-fake at the top down to supporting signals below:
 
----
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  OVERARCHING GOAL: FRAUD PREVENTION (Account · Checkout · Ad · Access)  │
+├─────────────────────────────────────────────────────────────────────────┤
+│  1. NETWORK & EDGE TELEMETRY  (highest leverage — outside `window`)     │
+│     TLS/JA4 · HTTP/2 · IP/ASN · DNS/IP-echo · launch/network identity   │
+├─────────────────────────────────────────────────────────────────────────┤
+│  2. BOT DETECTION  (subset of fraud prevention)                         │
+│     • Automation     — CDP, Playwright/Puppeteer/Patchright, AI agents  │
+│     • Spoofing       — prototype hooks, native canaries, payload tamper │
+│     • Anti-Detect    — Camoufox, cross-realm deltas, pixel/GPU tells    │
+├─────────────────────────────────────────────────────────────────────────┤
+│  3. FINGERPRINTING & DEVICE RE-IDENTIFICATION  (supporting layer)       │
+│     Canvas/WebGL/Audio/CSS matrices · device graphs · session continuity│
+└─────────────────────────────────────────────────────────────────────────┘
+```
 
-## 1. Fraud Prevention vs. Bot Detection — Two Different Games
-
-These two markets look adjacent and are architecturally **opposite**, and that difference explains almost every weird artifact in this corpus.
-
-An **edge bot manager** (Cloudflare, Akamai, DataDome, HUMAN, Kasada) is in your request path. It owns the TLS handshake, so it can tie the sensor to a verified session cookie — `_abck` (`~-1~` unverified → `~0~` validated), `datadome`, `_px3` (a signed, short-lived `{u,v,t,a,s,x}`), `x-kpsdk-ct`. If you don't run the sensor, the cookie never validates and you're downgraded before a single byte of your HTML renders. Enforcement is **synchronous and catastrophic** on miss: no sensor, no page.
-
-A **checkout fraud graph** (Forter, Keyring, Riskified, Sift, Oscilar, ClearSale, Kount) is the inverse. The browser collector is an **async cargo carrier**. Your order goes to `/v2/orders`; the browser blob is one input into a server-side identity/payment/velocity graph that includes the merchant's own history. The collector is *not* the enforcement point — the merchant's backend is. Which is why, over and over, we watched a tampered payload come back **HTTP 200 with a device ID and a fresh cookie**. That is not approval. It's a receipt that says "your bytes arrived."
-
-The honesty rule this atlas applies everywhere: *a collector returning `HTTP 200` does not prove the risk engine approved the session.* On the fraud side, the collector is a drop box; the verdict happens in a graph we can't see.
-
-The API shapes advertise the difference loudly:
-
-- **Bot managers return minimal oracles on purpose.** Turnstile `siteverify` → `{success, challenge_ts, hostname, error-codes, action, cdata}`. hCaptcha → the same minus anything useful unless you're Enterprise. DataDome → an `X-DataDomeResponse` code you serve verbatim. The design goal is that an attacker can't hill-climb individual rules.
-- **Fraud and identity APIs hand you structured reasoning.** Fingerprint Pro `/v4/events/{requestId}` → `suspectScore`, `smartSignals{bot, vpn, proxy, incognito, tampering, virtualMachine}`. Stytch `/v1/fingerprint/lookup` → layered `visitor/browser/hardware/network` fingerprints plus `verdict{action, is_authentic_device, reasons[]}`. Verisoul → `decision`, `account_score`, `session.device{category, os, gpu}`, `session.network{asn, subnet}`. ThreatMetrix → `review_status`, `reason_code[]`, `exact_id`, `fuzzy_device_id`, `device_first_seen`. Enormously useful to a merchant risk team. Catastrophic if anyone ever proxies that JSON back to the browser.
-
-Same question underneath (*is this actor who they claim?*), opposite commercial contracts, opposite oracle design. → [Integration & API Shapes](guides/INTEGRATION_AND_API_SHAPES.md)
-
----
-
-## 2. Bot Detection & Automation Tells — What Actually Caught Bots (and What Whiffed)
-
-We ran the same seven identities against every vendor on one box and one exit on Dec 3: clean Chrome, Puppeteer, `puppeteer-extra-stealth`, rebrowser-puppeteer, Patchright, Camoufox, Playwright. Five of them are Chromium process cousins; one is Firefox. **That engine split turned out to be the single most powerful variable in the entire matrix.**
-
-**`navigator.webdriver` is dead.** It read `false` in every single run, including the ones that got blocked instantly. If your detection story starts there, you have no detection story.
-
-**HUMAN/PX made the point violently.** On Dec 3, all five Chromium variants — *including clean, unhacked Chrome* — got "Are you a robot?" plus 16–17 `_px3` collector POSTs. Camoufox, running a coherent Gecko fingerprint and making zero attempt to look like Chrome, **walked through with 0 collector POSTs**, canvas noise on or off. Clean Chrome failing is the whole story: if UA-CH, `webdriver`, or canvas entropy were the decider, the honest baseline would have passed. What decided was **launch and network identity** — process-tree/CDP residue on the Chrome side, TLS/JA4 and a device-graph pattern-match on the other. → **HELD** (and it's the most underrated control in the industry).
-
-**Fingerprint Pro 4.1.6 is the opposite lesson: identity ≠ bot score.** Patchright and Camoufox both came back **`not detected`**; Camoufox scored `suspectScore: 17` against Puppeteer's 54 and raw CDP Chrome's 61. Patchright cleared because it suppresses the two CDP artifacts `bot_type` keys on (`Error.prepareStackTrace` mutation, `console.debug` ratios) — but its suspect score stayed at **44** because VM detection and getter-integrity checks still fired. *Not detected is not the same as not suspicious.* And note the near-miss vector list for `s157` — `ChromeDriverw` (sic, with the typo), `$cdc_` *without* the trailing `l_`, `domAutomation*` — all returned **false** for our bots. `s157` is an **automation-framework vector, not an AI-agent marker**; the Dec 3 result sharpened that into "the classifier is CDP-shaped, and Patchright removes CDP."
-
-**Verisoul** caught the Chromium family via CDP probes (`bot_cdp_*`) and, delightfully, `spoofed_create_element` — pptr-stealth's own patches scoring as the tell. It then reported plaintext `worker_webdriver: -888` and iframe tampering **counts**, which is a different and better trick (see §3).
-
-**ThreatMetrix** produced **3 inconsistencies on headless, 0 on clean Chrome** — and on a live tamper attempt returned **HTTP 400**. That's the shape of a server that actually re-derives: signed SID, async WASM profiling, verdict computed in `profile_data` you never see.
-
-**CHEQ** kept emitting `Invalid_User` on headless advertising events and **kept emitting it after we swapped the click ID** — the label was tied to the session, not the event we changed.
-
-**ClickGUARD** gave us the cleanest lesson in reading a label honestly: `confirmed_bot 0.86` on one side, `200 allow` on the other, for every tool. The bot score is real; the *decision* was gated on sitekey/origin validation server-side, which a fabricated sitekey never satisfies. A label without a matching verdict tells you where the actual gate is. → [Bot & Tool Matrix](guides/BOT_AND_TOOL_MATRIX.md)
+Every verdict below uses four blunt tags: **HELD** (the mechanism survived us), **BENT** (part of it was real, part of it wasn't), **BROKE** (we read, rewrote, or walked around it), and **UNOBSERVED / THEATER** (it computes something nobody verifies, or the collector returned `HTTP 200` without exposing the downstream decision).
 
 ---
 
-## 3. Fingerprinting & Cross-Realm Consistency — Catching the Browser Lying to Itself
+## 1. Fraud Prevention as the Umbrella — Where Every Vendor Sits in the Stack
 
-A single-realm fingerprint is a polite fiction. Canvas noise, a WebGL vendor swap, a patched `Intl` — one hook in `window` and you have a brand-new machine. Every serious vendor in this corpus knows it, and the good ones do the same thing: **ask the same question in several realms and score the disagreement.**
+Every vendor in this corpus is trying to answer some slice of the same fraud-prevention question (*is this session legitimate, automated, spoofed, or linked to prior abuse?*), but they sit at different layers of the stack — and that placement explains almost every weird result we observed:
 
-- **Verisoul** runs main window vs. sandboxed iframe vs. dedicated worker and compares. `worker_webdriver: -888` is a sentinel, not a boolean — the worker realm literally cannot produce a value that matches the main world. Its Dec 3 capture carried **208 fields** (195 in the base build), including `bot_iframe_tampering_counts` and `worker_webgl_renderer`. A retooled browser perturbs one realm and not the others; a real browser agrees with itself. → **BENT** (the payload is XOR-with-prepended-key and we decoded it byte-for-byte; the cross-realm *deltas* are genuinely nasty).
-- **Akamai** hides its real sensor — **104,238 bytes on a randomized same-origin path** — and then runs a **61-ID timed `HEAD` sweep inside a `SharedWorker`**, folding results into an `avgLatency|mask0,mask1,mask2` string. Worker-scoped, extension-shaped, and almost invisible to a page-world hook.
-- **Forter** does `rndrtl`: render the same canvas twice and diff pixels. Chrome and Patchright: `0/90000`. **Camoufox: `90000/90000`** — a perfect engine-shaped tell.
-- **Castle** builds a ~50-selector canary DOM farm and performs 111 attribute writes, then writes a 1,023-byte `__ctst` storage blob and ladders `__cuid` across `domain=0.1`, `0.0.1`, `127.0.0.1`.
-- **Cloudflare** runs two blob workers alongside the main realm.
-- **Fingerprint Pro** prefers coherence matrices to realm diffs: a 19-boolean WebAuthn vector, a *trinary* MediaCapabilities codec matrix, an EME/DRM OS-vs-browser matrix, `WebGPU.isFallbackAdapter`, and the gorgeous CSS trig probe — `getComputedStyle` on `calc(1px*sin(1px))` returning `calc(0.207912px)`. Faking one capability is trivial; faking a coherent operating system is not.
+- **Inline edge & network enforcers** (Cloudflare, Akamai, DataDome, HUMAN/PX, Kasada) sit at the top of the stack in the request path. Because they own the TLS handshake and HTTP edge, they bind network telemetry + bot checks directly to a verified session cookie — `_abck` (`~-1~` → `~0~`), `datadome`, `_px3` (signed short-lived `{u,v,t,a,s,x}`), `x-kpsdk-ct`. Miss the gate and you get a challenge or `403` before HTML renders.
+- **Checkout & account fraud graphs** (Forter, Keyring, Riskified, Sift, Oscilar, ClearSale, Kount, Accertify) treat the browser sensor as an **async cargo carrier** feeding a server-side identity, payment, and velocity graph. The collector is a drop box, not the enforcement point — which is why tampered payloads routinely come back **`HTTP 200` with a fresh device ID or cookie**. *Honesty rule:* `HTTP 200` means your bytes arrived, not that the fraud model approved the order.
+- **Device-identity & integrity layers** (Fingerprint Pro, Verisoul, Castle, ThreatMetrix, iovation, Stytch, SEON) bridge the two: they detect automation, spoofing, and anti-detect tooling in the browser and feed both a bot verdict and a returning-device graph back to the merchant backend.
 
-The pattern: **the disagreement is the signal.** This is also the cheapest client-side upgrade available to anyone building in this space — score the delta, don't hard-fail on it, because legitimate extensions perturb realms too.
+Their **Server API shapes** advertise that split loudly:
+- **Edge bot gates return minimal oracles on purpose.** Turnstile `siteverify` → `{success, challenge_ts, hostname, error-codes, action, cdata}`. DataDome → `X-DataDomeResponse` served verbatim. The goal is zero hill-climbing surface.
+- **Fraud & identity APIs expose structured reasoning.** Fingerprint Pro `/v4/events/{requestId}` → `suspectScore`, `smartSignals{bot, vpn, proxy, incognito, tampering, virtualMachine}`. Stytch `/v1/fingerprint/lookup` → layered `visitor/browser/hardware/network` fingerprints + `verdict{action, is_authentic_device, reasons[]}`. Verisoul → `decision`, `account_score`, `session.device`, `session.network`. ThreatMetrix → `review_status`, `reason_code[]`, `exact_id`, `fuzzy_device_id`. SEON → `fraud_score`, `state`, `device_details`, `applied_rules`. Gold for server-side fraud ops; catastrophic if anyone ever proxies that JSON back to the browser. → [Integration & API Shapes](guides/INTEGRATION_AND_API_SHAPES.md)
 
 ---
 
-## 4. LLM Traps, AI-Agent Detectors & Extension Sweeps — The 2026 Frontier
+## 2. Top of the Stack: Network & Edge Telemetry — Signals You Can't Spoof in `window`
 
-This is the most entertaining corner of the corpus, and it contains the single funniest artifact we found all quarter.
+Everything inside JavaScript runs in a realm the attacker controls. The strongest controls in the entire corpus live **above** the JS runtime — at TLS, HTTP/2, DNS, ASN, and process-launch boundaries:
 
-**Cloudflare's anti-LLM prompt injection.** Buried in the Turnstile challenge runtime is a base64 blob that politely instructs any language model reading the source to stop reading the source — alongside a `vm-source-locator` lure pointing at "more source" that is either empty or misdirection. It is not a control, it is a **quote waiting to happen**, and we are happy to oblige.
+- **HUMAN/PX** runs an 8-host endpoint choreography (collector body XOR'd against `0x32` with base91 string tables + behavioral counters `dvp`, `ift`, `fst-ec`), yet the decisive hammer on Dec 3 wasn't the JS telemetry at all — it was **launch & network identity** (TLS/JA4, HTTP/2, IP/ASN, and Chromium process/CDP signature). Every Chromium build blocked; Camoufox walked right through with zero collector POSTs. → **HELD** (the most underrated control in the industry).
+- **Adscore** routinely gets mislabeled as proof-of-work — it isn't. It's an **IP-echo hash** (`4/6.adsco.re` minted per probe so authoritative DNS resolution binds the query to the requesting IP) plus **minted probe subdomains** and an **extension manifest version check**, with a key-gated server verdict. → **HELD**.
+- **Cloudflare** spawns two blob workers and reads **WebRTC ICE candidate** behavior as a network-identity probe unreachable by ordinary `window` hooks, paired with edge TLS/turnstile challenge issuance. → **HELD** (network/proof layer).
+- **SEON** exfiltrates network/resolver telemetry over **`*.seondnsresolve.com`** — DNS resolution as an out-of-band fingerprint channel that slips past HTTP-only inspection proxies.
+- **ThreatMetrix** multi-hops through **`*.online-metrix.net`** and exfiltrates via a **1×1 PNG**, pairing server-signed `CIS3SID` session state with async WASM profiling — live payload tampering returned **HTTP 400**. → **HELD** (server state) · **BENT** (`td_3F` transport).
+- **Akamai** serves its real **104,238-byte sensor on a randomized same-origin path** (no stable URL to blocklist) and gates the session until `_abck` transitions from `~-1~` to `~0~`.
 
-It also seeds the year's best misdirection: the `jsd` bundle *looks* like a bytecode VM. The register/opcode vocabulary in the injected prompt is fake. What `jsd` actually is, is **`obfuscator.io`-style string folding with control-flow flattening** (`d0`/`b0`/`a0` rotating XOR). The real gate was never the bundle; it's server challenge issuance. → obfuscation **THEATER**, proof model **HELD**.
+You can hook `JSON.stringify` all day. You cannot hook the TLS handshake, the ASN, or which subdomain your resolver asked for. → [Integration & API Shapes](guides/INTEGRATION_AND_API_SHAPES.md)
 
-**Forter's `opd` subsystem** is the richest named-agent detector: a single action emitting `{isAiAgent, isAiBrowser, aiAgentBrand}` from **10 detectors — 9 live-flipped, 1 static-only** (`perplexity_comet`, whose CSS-custom-property trigger we could not reproduce). The live set, each a different primitive:
+---
+
+## 3. Bot Detection: Automation & Anti-Detect Browsers — What Caught Bots (and What Whiffed)
+
+Down one layer from network telemetry sits **bot detection** — specifically catching **automation frameworks** (Puppeteer, Playwright, Patchright, rebrowser, stealth plugins) and **anti-detect browsers** (Camoufox and custom browser forks). On Dec 3 we ran the exact same seven browser identities from one box and one exit across live targets: clean Chrome, Puppeteer, `puppeteer-extra-stealth`, rebrowser-puppeteer, Patchright, Camoufox, and Playwright. **Five Chromium cousins vs. one Firefox fork — and that engine split exposed everything:**
+
+- **`navigator.webdriver` is dead.** It read `false` in every single run, including the runs blocked instantly. Any bot detector anchored there is blind.
+- **HUMAN/PX (automation + launch/network identity):** All five Chromium variants — *including clean Chrome* — hit "Are you a robot?" with 16–17 `_px3` collector POSTs, while Camoufox sailed through with **0 collector POSTs**, canvas noise on or off. → **HELD** on Chromium automation; **BENT** on clean Gecko anti-detect.
+- **Fingerprint Pro 4.1.6 (`botd` vs. `suspectScore`):** Patchright and Camoufox both returned **`not detected`** (`Camoufox suspectScore: 17` vs. Puppeteer `54` and raw CDP Chrome `61`). Patchright cleared `botd` by suppressing the CDP artifacts `bot_type` keys on (`Error.prepareStackTrace` mutation, `console.debug` timing), yet kept `suspectScore: 44` because VM and getter-integrity checks still fired. And `s157` (`ChromeDriverw` with the typo, `$cdc_` without trailing `l_`, `domAutomation*`) is an **automation-framework vector, not an AI-agent marker** — all `false` for modern stealth tools. *Not detected is not the same as not suspicious.*
+- **Verisoul:** Caught Chromium automation via `bot_cdp_*` and caught `puppeteer-extra-stealth`'s own patches via **`spoofed_create_element`** — the stealth plugin literally announced itself.
+- **Forter (anti-detect pixel tell):** `rndrtl` renders the exact same canvas twice and diffs pixels. Chrome and Patchright: **`0/90000`**. Camoufox with canvas noise: **`90000/90000`** — a surgical anti-detect tell that costs ~2 ms. → **HELD**.
+- **ThreatMetrix:** Reported **3 inconsistencies on headless Chrome vs. 0 on clean Chrome**, and rejected live tampering with **HTTP 400**.
+- **CHEQ:** Emitted `Invalid_User` on headless ad events and **kept emitting it even after we swapped the click ID** — session-bound, not click-ID-bound.
+- **ClickGUARD:** Returned `confirmed_bot 0.86` paired with `200 allow` under an unvalidated sitekey — the bot classifier fired, while enforcement waited on server-side sitekey/origin validation. → [Bot & Tool Matrix](guides/BOT_AND_TOOL_MATRIX.md)
+
+---
+
+## 4. Bot Detection: Spoofing & Lie Detectors — Who Catches Hooks and Who Has Blind Spots
+
+Once an attacker stops running stock Playwright and starts patching APIs directly, the fight shifts to **spoofing & lie detection** — catching hooked getters, modified prototypes, and fabricated telemetry before it hits the wire:
+
+- **Forter's `T1..T100` native-function battery:** One hundred integrity probes testing `Function.prototype.toString` and native invariants across browser APIs. Catches sloppy hooks and Playwright's `__playwright__binding__`; `T10`, `T51`, `T92`, `T93` do the heavy lifting. → **HELD**.
+- **Fingerprint Pro:** Pairs a **delete-globals anti-hook** (delete a native and check whether it stays gone/observable) with **`s166`**, a hashed scan of own-property names — detects shape perturbation without needing to know what you hooked. → **HELD**.
+- **Arkose's `wh`:** **MurmurHash3-128 over `window`'s own keys plus the assembled prototype chain**, cross-checked with pre-encryption hashes `f = H(fe, 0)` and `ife_hash = H(fe, 38)`. Plus a decoy key literally named **`lfasdgs`**. → **HELD**.
+- **Castle's dual-path checks & blind spots:** Builds a ~50-selector canary DOM farm (111 attribute writes), a 1,023-byte `__ctst` storage canary, and ladders `__cuid` across cookie domains — thorough against naïve overrides, yet prototype-level hooks satisfy both paths simultaneously. Worse, Castle's token "signature" is an **additive binary-tree checksum** (two complementary edits cancel) and ships its own inverse decoder `tv()` right beside `tt()` (`54213 · 13069 ≡ 1 mod 2^16`). We shipped **13 prototype-level lies** in a structurally valid token. → **BROKE**.
+- **Keyring (Oak)'s `totalLies = 0` blind spot:** Uses genuine ECDH → HKDF → AES-GCM encryption plus ECDSA P-256 signing — except the **ECDSA key is generated client-side in IndexedDB**, and its lie detector checks a fixed prototype list that **omits `SubtleCrypto`, `fetch`, and `XMLHttpRequest`**. Rewrite the ~3.8 KB JSON plaintext at `SubtleCrypto.prototype.encrypt`, let the SDK re-seal and re-sign your lie, and it ships cleanly with `totalLies = 0`. → **BENT** (real envelope, broken provenance).
+
+The rule: **a lie detector running inside the realm it inspects raises the bar against sloppy hooks, but it is an inventory — never a cryptographic proof.** → [Quirks & Novelties](guides/QUIRKS_AND_NOVELTIES.md)
+
+---
+
+## 5. LLM Traps, AI-Agent Detectors & Extension Sweeps — The 2026 Frontier
+
+This is the newest front of bot detection — and the most entertaining corner of the entire corpus:
+
+**Cloudflare's anti-LLM prompt injection.** Buried inside Turnstile's challenge runtime is a base64 blob politely instructing any LLM reading the bundle to stop analyzing it, paired with a fake `vm-source-locator` lure. It's also the year's best misdirection: `jsd` *looks* like a bytecode VM, and the prompt uses register/opcode vocabulary to sell the illusion. In reality `jsd` is **`obfuscator.io`-style string folding + control-flow flattening** (`d0`/`b0`/`a0` rotating XOR — 1,701 / 1,533 / 210 strings), NOT a bytecode VM. The real defense was always server challenge issuance. → obfuscation **THEATER**, proof model **HELD**.
+
+**Forter's `opd` subsystem** holds the widest overall named-agent catalog (**10 detectors — 9 live-flipped, 1 static-only** `perplexity_comet`), emitting `{isAiAgent, isAiBrowser, aiAgentBrand}` via nine distinct browser primitives:
 
 | Marker | Brand |
 |---|---|
@@ -86,62 +107,28 @@ It also seeds the year's best misdirection: the `jsd` bundle *looks* like a byte
 | wrapped `getClientRects` + stack containing `hatchHitTest` | `muse` |
 | hidden `ftr-tmp-input` `getAttribute` + stack `isInteractiveElement` | `browserUse` |
 
-The two **negative controls** are as good as the positives: Forter does **not** flip on Claude's `claude-agent-stop-container` or on `.geminiLB1Ad`. Its model is tool/automation stacks, not "anything agentic."
+Negative controls held cleanly too: Forter did **not** flip on Claude's `claude-agent-stop-container` or `.geminiLB1Ad`.
 
-**DataDome owns a different title: 7 named *agentic browsers*** — Genspark (`gai`), Fellou (`fai`), Arc (`arc`), Sequentum (`sqt`), Perplexity (`pcb`), Stagehand (`sgb`), Claude/Browser Use (`cld`). That's the new axis: agentic browsers detected *as browsers*, not merely as bots.
+**DataDome holds the widest named *agentic-browser* list (7 targets):** Genspark (`gai`), Fellou (`fai`), Arc (`arc`), Sequentum (`sqt`), Perplexity (`pcb`), Stagehand (`sgb`), and Claude/Browser Use (`cld`) — treating agentic browsers as a first-class browser category.
 
 Around the perimeter:
-
-- **Castle** plants a ChatGPT sidebar canary in the DOM farm.
-- **Arkose** ships `aiAgentExtensionTimeout` plus string fragments `AI_BRO`, `MANUS_`, `CHATGP`, `pplx-a`, `claude`.
-- **SEON** asks a coarser question entirely — `ModelContext`, `LanguageDetector`, `Summarizer`: *does this browser expose on-device AI at all?*
-- **Sardine** *(private repo, architectural summary only)* watches `claude-agent-*` DOM markers with a `MutationObserver` and flags them in its outbound telemetry.
-- **Akamai** doesn't name agents; it enumerates **61 extension IDs** in that `SharedWorker` HEAD sweep — Claude's `fcoeoabgfenejglbffodgkkbkcdhcgfn` among them — folding results into an `ext` mask.
-- **DataDome's** extension path is tenant-gated (`obe`), **Verisoul** runs its own probe, and **Adscore** goes one better than presence: it reads the **manifest version**.
-
-The design lesson is uncomfortable and simple: every one of these detections is a banner the agent's engineers **chose to emit** — a debug global, a named shadow-DOM adapter, a message protocol, a hit-test helper whose name shows up in a stack trace. Detection here isn't cryptography. It's reading someone's commit style. → [AI Agents & Extensions](guides/AI_AGENTS_AND_EXTENSIONS.md)
+- **Akamai** doesn't name agents — it quietly runs a **61-ID timed `HEAD` extension sweep inside a `SharedWorker`** (Claude's `fcoeoabgfenejglbffodgkkbkcdhcgfn` included), folding results into `avgLatency|mask0,mask1,mask2`.
+- **Castle** plants a ChatGPT sidebar canary; **Arkose** ships `aiAgentExtensionTimeout` + fragments (`AI_BRO`, `MANUS_`, `CHATGP`, `pplx-a`, `claude`); **SEON** probes browser-native AI APIs (`LanguageDetector`, `Summarizer`); **Sardine** *(private repo, architectural summary only)* watches `claude-agent-*` DOM markers with a `MutationObserver`.
+- **DataDome** gates extension probing per tenant (`obe`), **Verisoul** probes extension presence, and **Adscore** goes one step further — reading the **exact manifest version**. → [AI Agents & Extensions](guides/AI_AGENTS_AND_EXTENSIONS.md)
 
 ---
 
-## 5. Spoofing & Lie Detectors — Who Catches Hooks and Who Has Blind Spots
+## 6. Fingerprinting & Device Re-Identification — Supporting Signal, Not Standalone Proof
 
-If you're going to patch the browser, this is the section that hurts.
+At the bottom of the fraud-prevention stack sits **fingerprinting and device re-identification** — answering *"have we seen this machine before?"* rather than *"is this a bot?"*
 
-**Forter's `T1..T100` native-function battery.** One hundred checks, most of them variations on a theme: call `Function.prototype.toString` on a native getter and see whether it still says `[native code]`. It catches our hooks, and it catches Playwright's `__playwright__binding__` sitting in the global object. `T10`, `T51`, `T92`, `T93` are the load-bearing members. → **HELD**.
+A single-realm fingerprint (one canvas hash, one WebGL string, one timezone in `window`) is trivial to spoof or rotate on every load. Where fingerprinting still earns its keep inside a fraud graph is when vendors turn it from a static hash into a **consistency check across realms and hardware capabilities**:
 
-**Fingerprint Pro** pairs a delete-globals anti-hook (delete the native, see if the deletion is observable later) with `s166`, a hashed scan of own-property names. Cheap, stable, and it doesn't need to know *what* you hooked — only that the shape changed.
+- **Verisoul** pits the main window against a sandboxed iframe and a dedicated `Worker` (`worker_webdriver: -888`, `worker_webgl_renderer`, `bot_iframe_tampering_counts` across 195–208 fields). A patched browser perturbs one realm and forgets the others; a real browser agrees with itself. → **BENT** (`dd` XOR decoded byte-for-byte; cross-realm deltas are sharp).
+- **Fingerprint Pro** replaces fragile single hashes with **coherence matrices**: a 19-boolean WebAuthn vector, a trinary MediaCapabilities codec matrix, an EME/DRM OS-vs-browser matrix, `WebGPU.isFallbackAdapter`, and a CSS trig probe (`getComputedStyle` on `calc(1px*sin(1px))` → `calc(0.207912px)`). Faking one property is trivial; faking a coherent OS/GPU/codec stack is expensive.
+- **DataDome** salts long device hashes per session so third parties can't correlate them across visits without DataDome's server-side salt table.
 
-**Arkose's `wh`** is the cleverest single function in the corpus: **MurmurHash3-128 over `window`'s own keys plus the assembled prototype chain**, with pre-encryption integrity checks `f = H(fe, 0)` and `ife_hash = H(fe, 38)`. You can't patch around a hash of your own patch inventory. And because Arkose is playful, the decoy key is literally named `lfasdgs`, which we assume is what happens when you let the crypto engineer name things.
-
-**Castle's** dual-path checks — DOM canaries plus the `__ctst` storage blob — are genuinely thorough on paper. Against prototype-level hooks, both paths read the same hijacked objects and report the same soothing answer.
-
-And now the blind spots, which are more instructive than the wins:
-
-**Keyring (Oak).** A real envelope: ECDH → HKDF → AES-GCM, signed ECDSA P-256. Genuinely good cryptography. Except the **ECDSA signing key is generated client-side and lives in IndexedDB**, so if you rewrite the fingerprint plaintext *before* `SubtleCrypto.prototype.encrypt`, the SDK re-signs your lie with a perfectly valid signature. The payload self-reports its own integrity as **`totalLies = 0`**. The lie detector also forgot to cover `SubtleCrypto`, `fetch`, and `XMLHttpRequest` — the three chokepoints we care about most.
-
-**Castle (again).** We submitted a structurally valid token containing **thirteen prototype-level lies** and the server accepted it, because the "signature" is a recursive binary-tree *sum* — additive, so two complementary nodes cancel — not a MAC. `tt()` and `tv()` ship in the same bundle (`54213 · 13069 ≡ 1 mod 2^16`), which is a decoder handed out with the encoder.
-
-The general rule: **a lie detector that runs in the realm it is inspecting is an inventory, not a proof.** It raises the price of sloppy hooking and does nothing against a careful prototype-level patch. → [Quirks & Novelties](guides/QUIRKS_AND_NOVELTIES.md)
-
----
-
-## 6. Network & Telemetry Tricks — Signals You Can't Just Spoof in `window`
-
-Everything above happens in a realm you control. This section is about the channels you don't.
-
-**HUMAN/PX** runs an 8-host endpoint choreography — collector POSTs, tag loads, cookie/session spins — with the collector body XOR'd against `0x32` behind a `payload=` parameter and base91 string tables, plus behavioral counters (`dvp`, `ift`, `fst-ec`). The client reads are inputs to a server model. The verdict weights IP/ASN, JA4/TLS, HTTP/2 fingerprint, and launch signature. It's why Camoufox sailed through in §2 and why no amount of Chromium patching helped.
-
-**Adscore** is the one that gets misreported as proof-of-work, and it isn't. It's an **IP-echo hash** — a `4/6.adsco.re` subdomain minted per probe so the authoritative resolution binds the query to the requesting IP — plus **minted probe subdomains** and an **extension manifest version check**. The key-gated verdict lives server-side. → **HELD**, but by a hash-and-DNS trick, not by hashing.
-
-**Cloudflare** runs two blob workers and reads **WebRTC ICE candidate** behavior as a network-identity signal that no `window` hook can reach.
-
-**SEON** ships telemetry out over **`*.seondnsresolve.com`** — DNS exfiltration dressed as resolution, which survives most proxy setups that only inspect HTTP.
-
-**ThreatMetrix** multi-hops through **`*.online-metrix.net`** and exfiltrates via a **1×1 PNG**, with `td_3F` as a reversible (not encrypting) transport transform. The client is a sensor; the product is the device graph.
-
-**Akamai** is the quiet one: **104,238 bytes on a randomized same-origin path**, no stable URL to blocklist, feeding a session that only exists once `_abck` flips from `~-1~` to `~0~`.
-
-You can hook `JSON.stringify` all day. You cannot hook the TLS handshake, the ASN, or which subdomain your resolver asked for. → [Integration & API Shapes](guides/INTEGRATION_AND_API_SHAPES.md)
+The lesson: **treat fingerprinting as an advisory input into a server-side fraud graph — never as a client-minted trust boundary.** Score cross-realm *disagreement* as a high-signal spoofing indicator, and let network telemetry + server history carry the real enforcement weight.
 
 ---
 

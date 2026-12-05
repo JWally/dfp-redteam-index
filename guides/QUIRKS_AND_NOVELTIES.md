@@ -1,9 +1,6 @@
 # Quirks & Novelties — A Field Guide to the Cleverest (and Strangest) Client-Side Tricks
 
-**Scope:** read-only, authorized own-stack red-team. Public assets + local
-instrumentation; **no merchant secrets, no token forging/replay, no traffic
-forwarded to vendors.** Everything below is observed client behaviour, not a
-weaponized exploit.
+> **Field notes:** Every entry below comes from live public bundles and local instrumentation across 44 production red-team teardowns (no merchant secrets or raw tenant keys).
 
 This guide reorganizes the [82-quirk compendium](../dossiers/) into six
 architectural themes. The flat numbered list is useful for lookups; this is
