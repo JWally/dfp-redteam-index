@@ -22,6 +22,9 @@ The result was lopsided in ways we didn't expect. The most expensive client code
 ├─────────────────────────────────────────────────────────────────────────┤
 │  3. FINGERPRINTING & DEVICE RE-IDENTIFICATION  (supporting layer)       │
 │     Canvas/WebGL/Audio/CSS matrices · device graphs · session continuity│
+├─────────────────────────────────────────────────────────────────────────┤
+│  4. RE PREVENTION & PAYLOAD INTEGRITY ENFORCEMENT  (the client armor)   │
+│     Obfuscation/VMs/anti-hook vs. crypto sealing & server verification  │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -132,43 +135,48 @@ The lesson: **treat fingerprinting as an advisory input into a server-side fraud
 
 ---
 
-## 7. Safety, Crypto & Payload Integrity — The Scoreboard of What Held vs. What Broke
+## 7. RE Prevention & Payload Integrity Enforcement — How Hard They Were to Break (and What Held)
 
-The one table to read if you only read one table. **HELD** = the mechanism survived full reverse-engineering. **BENT** = part of it was real, part of it wasn't. **BROKE** = we got through/around it. **THEATER / UNOBSERVED** = it computes something nobody verifies, or we never saw a decision.
+These two defenses get conflated constantly and behave completely differently under pressure:
 
-| Exercise | Mechanism | What we did | Verdict |
-|---|---|---|---|
-| **ClickGUARD** | Server-verified SHA-256 hashcash (`SHA256("seed:nonce")`, leading-zero difficulty), origin + sitekey gate, HMAC token over result | Minted and resubmitted a nonce; server re-derived it | **HELD** |
-| **Kraken Pro** | Cleanest client-computed PoW in the corpus, bound to a server seed | Read it, re-ran it | **HELD** |
-| **ThreatMetrix** | Signed SID + server `profile_data` graph; `td_3F` reversible transport | Live-tampered a submitted report | **HELD** (graph) · transport **BENT** |
-| **iovation (TruValidate)** | Server-reissued session ID + encrypted blackbox blob; readable `/device` JSON | Read `/device` control plane; tested forged ID | **HELD** (ID reissue + blackbox) · decision **UNOBSERVED** |
-| **TikTok `webmssdk`** | 239-opcode request-signing VM, offsets `0..98,941` | Ran the VM and wrappers locally | **BENT** — some signed inner fields opaque; local receiver only |
-| **Arkose Labs** | AES-256-GCM + RSA-OAEP to a per-site key; `wh` MurmurHash3-128 | Cross-tenant replay + field edits | **HELD** — both returned `DENIED` |
-| **Stytch** | Server JWT + DFP; `telemetry_id` → `/v1/fingerprint/lookup` | Decrypted telemetry to a local receiver | **BENT** / decision **UNOBSERVED** |
-| **Akamai** | 104,238 B sensor on randomized same-origin path + 61-ID `SharedWorker` timed HEAD sweep | Observed `_abck`/`bm_sz` issuance under Patchright | **BENT** / decision **UNOBSERVED** |
-| **DataDome** | 3-lane xorshift + custom alphabet + second keystream; 294 plaintext keys at v5.11.2 emitter (+101 new) | Dumped v5.11.2 emitter keys + decoded v5.6.6 wire; tampered tags POST still returned `200` + cookie | **BROKE** (emitter & v5.6.6 wire) · **BENT** (v5.11.2 second stream & edge verdict) |
-| **HUMAN / PX** | Launch + network identity feeding a server model | Full same-bots matrix | **HELD** — Camoufox 0 POSTs; every Chromium variant blocked |
-| **Cloudflare** | Server challenge + `jsd` string folding (not a VM) | Read `jsd`; quoted the prompt injection back | **HELD** (proof) · **THEATER** (bytecode-VM claim) |
-| **Fingerprint Pro** | Server-owned `_vid_`; 9-byte in-band XOR envelope; `s157`, `s166` | Read all fields; replayed the full tool set | **HELD** (identity) · **BENT** (Patchright & Camoufox `not detected`; Camoufox suspect 17) |
-| **Verisoul** | Per-fetch server token (real anti-replay) + reversible `dd` XOR + cross-realm deltas | Independent decoder matched plaintext byte-for-byte | **BENT** — `dd` **BROKE**, token **HELD**; decision **UNOBSERVED** |
-| **Forter** | Static AES-256-CTR + fixed counter; `T1..T100`; worker PoW; `rndrtl` double-render | Decoded, re-encoded a modified event locally | **BROKE** (crypto) · **HELD** (native battery, double-render) |
-| **Castle** | Client-minted `__cuid`, `tt`/`tv` inverse pair, recursive tree-sum "signature" | Decoded outer token; submitted 13 prototype lies | **BROKE** |
-| **Keyring (Oak)** | ECDH + HKDF + AES-GCM, ECDSA P-256 — key generated client-side in IndexedDB | Rewrote plaintext before `encrypt` | **BENT** — re-signed cleanly, `totalLies = 0` |
-| **Keyring OICU (development)** | Plaintext `browserFingerPrint` POST alongside the "sealed" channel | Read both channels | **BROKE** |
-| **SEON** | Client-minted `W;6.12.4;salt;cipher` (zero network) + `*.seondnsresolve.com` DNS exfil + `window.ai` probes | Read 9,713 B plaintext JSON at `JSON.stringify` + tampered fields into valid sessions | **BROKE** (client-minted session) · decision **UNOBSERVED** |
-| **Oscilar** | WASM + server nonce | Read SDK memory; only the first ciphertext block matched local reconstruction | **BENT** |
-| **Kasada** | 86-opcode PoW VM | One `GET` minted a fresh `x-kpsdk-ct`; garbage `x-kpsdk-cd` was accepted | **THEATER** — devirtualization effort high, proof unverified |
-| **ClearSale · Kount · NoFraud · TrafficGuard** | Plaintext client-minted IDs; PNG/GIF pixel collectors; per-signal MurmurHash | Changed the report; collector returned `200` | **BROKE** (no proof) — and `200` ≠ acceptance |
+- **RE Prevention** is how painful the vendor makes reverse-engineering the client bundle — bytecode VMs, control-flow flattening, string tables, anti-hook traps, delete-globals, anti-LLM misdirection. That is our **RE Difficulty (1–10)** score (`1–2` = trivial encoding/hook chokepoint; `3–5` = multi-step wire codec or obfuscated client; `6–8` = compiled/custom cipher or binary token reconstruction; `9–10` = interdependent multi-layer VM execution).
+- **Payload Integrity Enforcement** is whether the server actually catches or rejects a tampered/forged payload once you get past the client armor.
 
-Three things fall out of that column.
+Putting **RE Difficulty** right beside **Payload Integrity Enforcement** produces the single most revealing table in this atlas — sorted from hardest reverse-engineering at the top down to opaque/unbroken and plaintext targets:
 
-**Proof model beats obfuscation by roughly an order of magnitude.** Fingerprint Pro's envelope is a 9-byte XOR key prepended in cleartext — architecturally stronger than TikTok's 98 KB bytecode VM, because the identity is server-minted and every "smart" decision is made from server-observed inputs. Castle's 58,809-character self-referential string pool is the best *expensive but untrustworthy* build in the corpus.
+| Vendor / Exercise | RE Difficulty (1–10) | RE Prevention (client armor) | Payload Integrity Enforcement (what happened when we pushed) | Verdict |
+|---|---:|---|---|---|
+| **TikTok `webmssdk`** | **9 / 10** | 239-opcode custom signing VM (offsets `0..98,941`) + 1,913-string table | Ran full VM locally to mint fresh `X-Gnarly` per request; some inner signed fields stayed opaque (local receiver only) | **BENT** (hardest RE in corpus) |
+| **Stytch** | **8 / 10** | Compiled client + encrypted telemetry envelope | Decrypted outbound telemetry to local receiver; server JWT + `/v1/fingerprint/lookup` verdict unobserved | **BENT** (RE) · **UNOBSERVED** (verdict) |
+| **Verisoul** | **8 / 10** | Custom obfuscated SDK + multi-realm probes | Independent decoder matched `dd` XOR plaintext byte-for-byte; per-fetch server session token held for anti-replay | **BENT** (`dd` **BROKE**, token **HELD**) |
+| **Castle** | **7 / 10** | 58,809-char self-referential string pool + binary token packing | **Ships its own decryptor `tv()` beside `tt()`**; additive binary-tree "signature" let us submit **13 prototype lies** cleanly | **BROKE** (high RE tax, broken integrity) |
+| **Forter** | **7 / 10** | Static AES-256-CTR + `T1..T100` native battery + worker PoW | Key hardcoded across Oct 31 → Dec 3 builds; decoded & re-encoded modified event locally (`T1..T100` & `rndrtl` held) | **BROKE** (crypto) · **HELD** (native/pixel tells) |
+| **Oscilar** | **7 / 10** | WASM cipher + server-issued nonce | Read full plaintext in SDK memory; only first ciphertext block matched local reconstruction (local receiver only) | **BENT** |
+| **Arkose Labs** | **5 / 10** | AES-256-GCM + RSA-OAEP per-site key + `wh` MurmurHash3-128 + `lfasdgs` decoy | Read full pre-encryption record across 47 variations; cross-tenant replay & tampered requests returned `DENIED ACCESS` | **HELD** (enforcement) · **BENT** (client read) |
+| **ClickGUARD** | **5 / 10** | 31 KB challenge + SHA-256 hashcash (`SHA256("seed:nonce")`) | Re-verified PoW locally; server re-derived nonces + gated decision on origin/sitekey + HMAC token | **HELD** |
+| **Fingerprint Pro** | **4 / 10** | Delete-globals anti-hook + `s166` property hash + 9-byte in-band XOR | Read all 153–208 fields at final encoder; server owns `_vid_` & `suspectScore` (moved `37 → 51`), though Patchright/Camoufox read `not detected` | **HELD** (identity) · **BENT** (wire & `botd`) |
+| **HUMAN / PX** | **4 / 10** | `0x32` XOR body + base91 string tables + 8-host choreography | Identified ~75/189 signals; enforcement sat in launch/network identity (all Chromium blocked; Camoufox 0 POSTs) | **HELD** (network gate) · **BENT** (wire) |
+| **SEON** | **4 / 10** | `_0x` obfuscation (2,857 strings) + custom non-WebCrypto cipher | Read complete 9,713 B JSON at `JSON.stringify` + tampered fields into valid zero-network `W;6.12.4` sessions | **BROKE** (client-minted session) |
+| **Akamai** | **3 / 10** | 104,238 B sensor on randomized same-origin path + `SharedWorker` 61-ID sweep | Read full sensor plaintext before seal + captured POST; edge `_abck`/`bm_sz` gating not tested on protected action | **BENT** (read) · **UNOBSERVED** (edge action) |
+| **DataDome** | **3 / 10** | 3-lane xorshift + custom alphabet + second keystream | Decoded v5.6.6 wire + dumped **294 plaintext keys** at v5.11.2 emitter (+101 new); tampered tags POST returned `200` + cookie (v5.11.2 second wire stream partial) | **BROKE** (emitter/v5.6.6) · **BENT** (v5.11.2/edge) |
+| **Kraken Pro** | **3 / 10** | Minimal client, server-issued PoW seed | Reconstructed proof format cleanly on synthetic challenges; server verifies fresh work | **HELD** |
+| **ThreatMetrix** | **3 / 10** | Multi-hop `*.online-metrix.net` + WASM + reversible `td_3F` | Decoded local beacon (`td_3F` reversible) & live profile structure; **live tamper returned HTTP 400** (server-signed `CIS3SID`) | **HELD** (server tamper reject) · **BENT** (transport) |
+| **CHEQ** | **2 / 10** | Opaque monitoring token + analytics event | Read IDs & analytics event; classifier kept emitting `Invalid_User` even after device ID swap | **HELD** (session label) · **BENT** (analytics read) |
+| **Keyring (Oak)** | **2 / 10** | Real ECDH + HKDF + AES-GCM + ECDSA P-256 (client-owned key in IndexedDB) | Hooked `SubtleCrypto.prototype.encrypt`, rewrote JSON, SDK re-sealed & re-signed cleanly with `totalLies = 0` → collector `200` | **BENT** (crypto real, provenance **BROKE**) |
+| **Accertify · ClearSale** | **1–2 / 10** | Light encoding / renderer hash | Decoded full device reports; collector returned `HTTP 200` on tampered submissions (merchant verdict unobserved) | **BROKE** (client integrity) |
+| **Kasada** | **N/A** *(VM bypassed)* | Heavy **86-opcode PoW VM** (`ips.js` initial sensor stayed encrypted) | **1 bare `GET` minted fresh `x-kpsdk-ct`, and garbage `x-kpsdk-cd` was accepted with `200`** on tested deployment | **THEATER** (high RE armor, unverified proof) |
+| **Cloudflare Turnstile** | **N/A** *(opaque wire)* | `obfuscator.io` CFF + rotating XOR (`d0`/`b0`/`a0`) + anti-LLM prompt injection | Unpacked `jsd` (proved NOT a bytecode VM); challenge wire exchange stayed opaque & server-issued proof held | **HELD** (proof) · **THEATER** (VM illusion) |
+| **hCaptcha · iovation** | **Unrated** *(opaque)* | Encrypted challenge (`hCaptcha`) / encrypted blackbox blob (`iovation`) | Outer fingerprint payloads stayed **unbroken** (`iovation` `/device` JSON readable, forged session IDs reissued server-side) | **HELD** (outer payload stayed opaque) |
+| **Adscore** | **N/A** *(network)* | Minted probe subdomains + IP-echo hash + extension version probe | Captured IP-echo & network probes; key-gated verdict & full scoring payload stayed server-side | **HELD** |
+| **Kount · NoFraud · Sift · TrafficGuard · Keyring OICU** | **N/A** *(plaintext)* | Plaintext JSON / pixel beacons / dev plaintext mirror (`OICU`) | Trivial full read & tamper; collectors returned `200`/`204`/1×1 pixel (OICU stored tampered flag with `0` inconsistencies) | **BROKE** (zero client integrity) |
 
-**Cryptography that ships the key is confidentiality theater.** Forter's key survived an Oct-31 → Dec-03 re-minification byte-for-byte. A real boundary rotates. And the plaintext exists as a page-world `Blob` *before* encryption anyway.
+Three sharp lessons jump straight off that scoreboard:
 
-**A proof of work is only a proof if the server re-derives it from a fresh challenge and enforces anti-replay.** ClickGUARD does. Kasada, on the deployment we tested, did not — which is the cautionary tale we'd frame and hang on a wall.
+1. **RE Difficulty does NOT equal Payload Integrity Enforcement.** Castle (`7/10`) and Kasada (86-opcode VM) burned huge engineering budgets on client armor while failing the integrity check on the server. Meanwhile ThreatMetrix (`3/10`), ClickGUARD (`5/10`), and Adscore (network probes) held because **the server enforced state and re-verified work**.
+2. **Cryptography that ships the key — or lets the client own the signing key — is theater.** Forter's static AES-256-CTR key survived an Oct 31 → Dec 3 re-minification byte-for-byte. Keyring Oak used textbook ECDH+HKDF+AES-GCM+ECDSA, but let the client own the signing key and left `SubtleCrypto.prototype.encrypt` outside its lie detector (`2/10` RE effort to rewrite & re-sign with `totalLies = 0`).
+3. **A proof of work only exists if the server binds it to a fresh challenge and rejects garbage.** ClickGUARD and Kraken Pro do. Kasada, on the deployment we tested, did not — the cautionary tale we'd frame and hang on a wall.
 
-The durable shortlist, in ROI order: server-issued proofs and server-owned identity; cross-realm consistency *scored as a delta*; capability matrices; automation event listeners; `isTrusted`-only input integrity; environment-shape hashing; native-source canaries; and double-render pixel diffs. Everything else is a price tag. → [Proof Models & Crypto](guides/PROOF_MODELS_AND_CRYPTO.md) · [Builder's Playbook](guides/BUILDERS_PLAYBOOK.md)
+The durable shortlist, in ROI order: network/TLS/DNS telemetry; server-issued proofs and server-owned identity; cross-realm consistency *scored as a delta*; OS capability matrices; native-source canaries (`T1..T100`, `wh`, `s166`); `isTrusted`-only input integrity; and double-render pixel diffs (`rndrtl`). Everything else is an obfuscation tax. → [Proof Models & Crypto](guides/PROOF_MODELS_AND_CRYPTO.md) · [Builder's Playbook](guides/BUILDERS_PLAYBOOK.md)
 
 ---
 
@@ -203,14 +211,14 @@ Every vendor exercise is analyzed in depth — architecture, wire format, integr
 
 ## Exercise Index
 
-The master table covers all **44 exercises** across **34 repositories** (updated with the December 3 deep passes and cross-validation audit). The **Reviewed** column scores the reverse-engineering effort on client encodings, cryptography, and proof code from **1–10** (`N/A` = no crypto reconstruction needed; `Unrated` = unresolved/inaccessible; `Not graded` = no numeric grade on record). Numeric grades run highest first; ties and non-numeric entries are alphabetical. See [Grading notes](#grading-notes).
+The master table covers all **44 exercises** across **34 repositories** (updated with the December 3 deep passes and cross-validation audit). The **RE Difficulty (1–10)** column scores how hard the client encodings, cryptography, obfuscation, and proof code were to reverse-engineer and break (`N/A` = plaintext/no crypto reconstruction needed; `Unrated` = stayed opaque or inaccessible; `Not graded` = no numeric grade on record). Numeric scores run hardest first; ties and non-numeric entries are alphabetical. See [Grading notes](#grading-notes).
 
 - **Payload:** 🟢 Read full report from captured request or traced final plaintext to that request · 🟡 Partial decode, subset of versions, or local record without matching live request · 🔴 Capture/decode attempted, payload stayed opaque · — Not captured/in scope.
 - **Decision:** 🟢 Observed protected-page access or final verdict change · 🟡 Observed score, anomaly count, or challenge-step shift · 🔴 Tested for approval and remained blocked/denied · — Verdict not observed *(exact reason tagged in parentheses)*.
 
 > **Honesty rule:** A collector returning `HTTP 200`, setting a cookie, or returning a device ID does **not** prove the risk engine approved the session.
 
-| Exercise | Category | Proof Model | Reviewed | Could we read the outbound payload? | Did we get approval or influence a decision? |
+| Exercise | Category | Proof Model | RE Difficulty (1–10) | Could we read the outbound payload? | Did we get approval or influence a decision? |
 | --- | --- | --- | ---: | --- | --- |
 | [TikTok web][tiktok] | [In-House](dossiers/05-in-house-platform-stacks.md) | Model 3 (VM req signing) | 9 | 🟡 Ran the 239-opcode `webmssdk` signing VM and wrappers locally (offsets 0..98,941). Some signed inner fields stayed opaque. | — *(local receiver only)* All API calls ended at a local receiver. |
 | [Stytch][stytch] | [Device ID](dossiers/02-device-identity-and-integrity.md) | Model 4 (server JWT + DFP) | 8 | 🟢 Traced the compiled client and decrypted several outbound telemetry requests. | — *(local receiver only)* SDK sent requests to a local receiver. [Test scope][stytch-scope] |
