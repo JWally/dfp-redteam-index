@@ -485,3 +485,16 @@ Our second full-bundle static RE pass across all 33 public vendor repos uncovere
 | **CHEQ** (`melio-engine-47f20c4e.js`) | **Extension Enumeration** | Synchronous XHR probing of **`chrome-extension://`** resources (paired with full `$cdc_`/`__webdriver_script_func`/Sequentum detection) | Places CHEQ alongside Akamai, DataDome, Verisoul, and Adscore as an active `chrome-extension://` prober. |
 | **Verisoul** (`decode-map-uniq.json`) | **Extension Absence-as-Anti-Detect** | Hardcoded `HEAD` probe to `chrome-extension://ghbmnnjooekpmoecnnnilnnbdlolhkhi/page_embed_script.js` (**Google Docs Offline**) adjacent to `not_chrome_desktop` / `antiDetectChrome` | Clever inversion: instead of hunting for *malicious* extensions, flags the **absence** of Chrome's default preinstalled extension to spot stripped/headless/anti-detect profiles. |
 | **Castle** (`decoded string table` + live tap) | **AI Sidebar Canary** | Active `document.querySelector("chatgpt-sidebar")` and `getElementById("sidebarr-app")` calls on every load | Confirms Castle's AI-assistant DOM queries execute live, not just as dead strings. |
+
+
+### 2.12 CHEQ (`melio-engine-47f20c4e.js`) — The Sleeper #1 AI-Agent, Electron, WebMCP & Captcha-Solver Detector
+
+Decoding all **68** single-byte XOR calls (`*.On(str, k)`) in CHEQ's 161 KB `melio-engine-47f20c4e.js` vaulted CHEQ past Forter (10) and DataDome (7) into the **widest AI-agent + extension + captcha-solver catalog in the corpus** (full teardown in [`DEEP_BUNDLE_TEARDOWNS.md`](DEEP_BUNDLE_TEARDOWNS.md)):
+
+- **OpenAI Codex / ChatGPT Atlas:** `#codex-browser-sidebar-comments-root`, `#codex-agent-overlay-root`, and `document.oai.annotation.{request, registerControls, registerSurface}`
+- **Electron-based AI browsers:** `CSS.supports("-electron-corner-smoothing", "37%" | "system-ui" | "37px")` contrasted against `"definitely-not-valid"`, plus `<webview>` / `getWebContentsId`
+- **Opera Browser Operator:** `document.documentElement.classList.contains("browser-operator-animation")` + `<style>` scan for `-opera-shader`
+- **Browser extensions:** **Nanobrowser** (`chrome-extension://imbddededgmcgfhfpcjmijokokekbkal/icon-32.png`), **Claude for Chrome** (`chrome-extension://fcoeoabgfenejglbffodgkkbkcdhcgfn`), and **Google Docs Offline absence check** (`chrome-extension://ghbmnnjooekpmoecnnnilnnbdlolhkhi/page_embed_script.js`)
+- **Agent frameworks:** **Stagehand v1–v3** (`__stagehandV3__`, `__stagehandV3Injected`, `__stagehand__`, `__stagehandInjected`, `__stagehandLocatorScripts`, `processAllOfDom`, `processDom`, `waitForDomSettle`), **Manus** (`manus-action-mask-host`, `[id^="manus-action-mask"]`), **Perplexity Comet** (`[id^="pplx-agent"], [id^="pplx-icon"]`), **Genspark**, **Muse/Hatch** (self-deleting 10 s `document.elementFromPoint` wrapper regex-matching `deepestHitAt` in stack traces), **Instinct-Fill** (`instinct-fill`, `assertNativeEditable`, `flaggedInvalid`), and **Playwright MCP** (`__pwInitScripts`, `__playwright_snapshot_streamer`, `playwright-highlight-container`)
+- **WebMCP & On-Device AI:** `LanguageModel` + `ModelContext` + `WebMCPEvent`
+- **Captcha-solver extensions:** `__cmRecaptcha2InterceptorInstalled` (CapMonster), `grecaptcha` getter/setter descriptor audit, `initGeetest` / `initGeetest4`, plus `1Password` method checks
