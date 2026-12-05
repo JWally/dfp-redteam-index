@@ -942,3 +942,17 @@ This section records what changed between earlier drafts/notes and the findings 
 | Marlin | Not reviewed | Not reviewed | Not reviewed | Not reviewed |
 
 *End of dossier.*
+---
+
+## Deep-Pass Re-Validation Addendum (Full-Bundle Static RE)
+
+- **Riskified:** Far from a "thin sensor" — probes `navigator.serviceWorker`, `navigator.brave`, Safari & Chrome `storage.estimate()` incognito, Battery API, unmasked WebGL, `input:-webkit-autofill`, and clipboard, and stamps every input event with **`is_trusted`** (`event.isTrusted`) and **`is_pan`** (`/^[\-0-9]{13,23}$/` card-number regex).
+- **Sift:** *Does* ship a client-side lie detector (`tamperedLanguage_`, `tamperedResolution_`, `tamperedOS_`, `tamperedBrowser_` → `tl/tr/ts/tb`, plus `wd`, `ab`, `inc`, `npe`) as advisory flags rather than blocks, plus an emulator-trap `OfflineAudioContext` at **4410 Hz / 5 s** (`-1`/`-2` sentinels) alongside Android (`SharedWorker`/orientation) and iOS (`DeviceMotionEvent`/`ongestureend`/`standalone`) emulator heuristics.
+- **Socure:** Ships a full DFP stack behind its KYC pitch (`CanvasSensor`, `AudioSensor` 10 kHz / 4500 samples, `WebRtcSensor` STUN, `BatterySensor`, unmasked WebGL, UA-CH, `enumerateDevices`, `windowGlobalCount`, `evalLength`, `prepareStackTrace`) and explicitly distinguishes **`AUTOFILL`** and **`REPLACEMENT`** in its behavioral taxonomy.
+- **NoFraud:** `enumerationOrder` maps ~40 exotic `navigator` APIs (`usb`, `hid`, `serial`, `xr`, `requestMIDIAccess`, `gpu`, `devicePosture`, `storageBuckets`, Privacy Sandbox) and matches `navigator.plugins` against a hardcoded ~100-name toolbar/emulator blocklist (`BlueStacks Install Detector`, `Citrix ICA Client`, `BitCometAgent`).
+- **Oscilar:** Ships anti-hook/anti-debug (`Function.prototype.toString`, `getOwnPropertyDescriptor`, `MutationObserver` stub guard, `debuggerActive`) plus `new Worker` and `URL.createObjectURL(Blob)` try/catch bot tells.
+- **ClearSale:** Automation detection sweeps `__selenium_*`, `__fxdriver_*`, `__driver_*`, `__webdriver_*`, `__nightmare`, `_phantom`, `callPhantom`, `callSelenium`, and `Cuckoo` on `window` alongside `navigator.userAgentData.getHighEntropyValues`.
+- **Kount:** Accepted baseline `/md` payloads carried SwiftShader (`0x0000C0DE` Subzero) with HTTP 200, plus a third client-asserted anchor (`kddcgid`) beside `ss` and FPCV.
+- **Keyring (Oak) & OICU:** Oak captures `HeadlessChrome`, blank `userAgentData`, SwiftShader `0x0000C0DE`, and `charging:true/level:1` without scoring any of them in `anomalies.data.MAJOR`, and emits a second client-asserted 8-hex anchor (`__mini_print__`); OICU's tamper PoC flipped all three `workers.{main,web,shared}.navigator.webdriver` realms and minted a fresh `device_id` from 16 bytes of random noise.
+- **Forter:** `T1..T100` battery spans WebGPU (`requestAdapter`/`limits`/`info`), EME/DRM, MediaCapabilities, SpeechSynthesis, `enumerateDevices`, `getGamepads`, `getBattery`, `requestMIDIAccess`, `usb`, `xr`, `storageBuckets`, and `adAuctionComponents`.
+- **Accertify InAuth:** `_f` capture works via `Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set` prototype descriptor swap across the hidden iframe input.

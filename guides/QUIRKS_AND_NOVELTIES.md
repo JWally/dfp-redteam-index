@@ -1279,3 +1279,83 @@ vendor and the single "why it's clever" hook. Use it as a lookup table.
 a recommendation; the "what to lift" notes are the reusable core, and the
 "why it's flawed" notes are the honesty check that keeps a fingerprinting
 capability from turning into a false-positive generator.*
+
+
+---
+
+## 8. Deep-Pass Discoveries — Non-Arsenal & Second-Pass Arsenal Gems
+
+A second, full-bundle static RE pass across all **23 non-Arsenal repos** (including previously uninspected multi-MB production bundles in `assets/`) and all **10 public Arsenal repos** surfaced **26 additional high-signal tricks and re-validation refinements** that weren't in the first compendium:
+
+### 8.1 WebMCP (`navigator.modelContext` / `window.modelContext.getTools()`) — the newest AI-agent probe *(DoubleVerify & SEON)*
+- **What it does:** Both **DoubleVerify** (`dv-measurements11498.js` / `dv-measurements11166.js`) and **SEON** (`decoded-strings.json`) already probe **`ModelContext` / `window.modelContext.getTools()`** — the emerging W3C **WebMCP** in-browser LLM tool registry. DoubleVerify stashes the result in **`dvpf_wmhec`** alongside `__generateAccessibilityTree` and `hasFocus()`; SEON probes `ModelContext` right next to `LanguageDetector` and `Summarizer` (and lists `com.openai.chat` in its mobile package catalog).
+- **Why it's clever:** Unlike fragile DOM-ID hunting for individual extensions, probing WebMCP catches any agentic browser exposing a structured tool surface directly to pages.
+
+### 8.2 `Server-Timing` header as a client-read nonce/echo *(HUMAN / PX)*
+- **What it does:** `px-main.js` reads `performance.getEntriesByName(...)[0].serverTiming` and extracts a named entry's `description` field to echo back to the collector.
+- **Why it's clever:** Piggybacks a server→client nonce/signal inside a standard HTTP performance timing header that ordinary `fetch`/XHR body interceptors ignore.
+
+### 8.3 Press-and-hold captcha backed by a WASM trajectory oracle *(HUMAN / PX)*
+- **What it does:** `px-captcha.js` runs `WebAssembly.instantiate` to evaluate the press-and-hold interaction inside WASM rather than pure DOM JS.
+- **Why it's clever:** Moving trajectory verification and proof generation into WASM breaks naive DOM button-event dispatchers.
+
+### 8.4 Sandboxed challenge iframe with hardware motion-sensor delegation + `getPredictedEvents` *(DataDome)*
+- **What it does:** DataDome's challenge frame (`id="ddChallengeBody…"`, served via `datado.me` / `captcha-delivery.com`) is a `sandbox`ed iframe requesting `allow="accelerometer; gyroscope; magnetometer"` — turning the challenge frame itself into a motion-sensor probe. On pointer telemetry, DataDome reads **both** `getCoalescedEvents` and **`getPredictedEvents`**, plus a one-shot `m_pp` pressure capture on first mousedown.
+- **Why it's clever:** Re-validates and sharpens earlier notes: the challenge is a sandboxed iframe with sensor delegation, and `getPredictedEvents` exposes synthetic pointer streams that only spoof basic `mousemove`.
+
+### 8.5 Google Docs Offline absence-as-anti-detect probe + `drmWVAttest` *(Verisoul)*
+- **What it does:** Verisoul hardcodes `chrome-extension://ghbmnnjooekpmoecnnnilnnbdlolhkhi/page_embed_script.js` (**Google Docs Offline**, preinstalled in standard Chrome desktop profiles) right next to `not_chrome_desktop` and `antiDetectChrome` — treating its *absence* on Chrome desktop as a stripped/headless/anti-detect tell. Separately, its DRM stack includes **`drmWVAttest` / `drm_wv_cert`** (Widevine certificate attestation) and a global kill-switch (`__vs_disable_drm`).
+
+### 8.6 Closed Shadow Root + `Reflect.get` native-iframe audit *(Cloudflare Turnstile)*
+- **What it does:** Turnstile mounts inside `attachShadow({mode:"closed"})` containing a `sandbox="allow-same-origin allow-scripts allow-popups allow-forms"` iframe with `allow="cross-origin-isolated; fullscreen"`. Inside the challenge runtime, `fbe` checks `"[native code]"` and audits `Reflect.get(iframe, "contentWindow")` / `"contentDocument"` to catch realm hooks.
+
+### 8.7 `Proxy`-trapped WASM import table *(hCaptcha `hsw.js`)*
+- **What it does:** `hsw.js` (1.5 MB) wraps its `WebAssembly.instantiate(lt, LP)` import object in `new Proxy(baW, { get(anr, lt) { ... } })`, decoding every import lookup dynamically through its `aIW` XOR/URI string decoder (`Oj` string cache).
+- **Why it's clever:** Monkey-patching the WASM import object before instantiation trips the `Proxy` trap immediately.
+
+### 8.8 Self-spoofing `[native code]` VM + `Proxy` closure dispatch + dual exfil *(Kasada `p.js`)*
+- **What it does:** Kasada's VM actively writes `[native code]` onto its own wrapped functions using `getPrototypeOf`/`getOwnPropertyDescriptor`/`bind`, dispatches opcodes through **`new Proxy([fn, fn, ...])`** (a `Proxy` over closure handlers, NOT a `switch`), checks `isTrusted` + `visibilitychange` + `contentWindow`, and can exfiltrate via **both** `XMLHttpRequest.setRequestHeader` and `navigator.sendBeacon`.
+
+### 8.9 Same-origin `MessageChannel` iframe re-execution + TURN/STUN `RTCSDP` *(iovation `wdp-snare-5.2.2.js`)*
+- **What it does:** `wdp-snare-5.2.2.js` is readable at the tag level (`ADWDRV`, `JLANGS`, `BATL`, `CHUA`, `RTCSDP`, `PTYP`, `CLIP`, `PMDIMS`), re-executes probes inside a same-origin iframe over `MessageChannel` (`wdp-msg-01`, `ADWCTFERR`) to defeat main-world hooks, decodes TURN/STUN credentials from base64 to exfiltrate full WebRTC SDP (`RTCSDP`), and captures pointer `pressure`/`tangentialPressure`, clipboard (`CLIP`), and `devicemotion` (`AXEL`/`AXINT`).
+
+### 8.10 AWS WAF multi-worker SHA-256 hashcash PoW + behavioral cycles *(Binance `awswaf-challenge.js`)*
+- **What it does:** Fronting Binance's web stack is a 674 KB AWS WAF runtime that runs multi-threaded `new Worker` SHA-256 hashcash (`hashcashSha2`, `difficulty`, `00000000`, `found solution hash`) with `bodyEncryptObfuscate`, auto-refreshing `acquireRefreshedToken()`, behavioral counters (`mouseCycles`, `touchCycles`, `keyCycles`, `totalFocusTime`, `prefilled`), and a full Selenium/Phantom/WebDriver sweep.
+
+### 8.11 Sync-XHR `chrome-extension://` enumeration + `$cdc_` regex sweep *(CHEQ)*
+- **What it does:** `melio-engine-47f20c4e.js` is a full bot-detection engine: scans `K.slice(-300)` against `/^cdc_[a-zA-Z0-9]{22}_(Array|Promise|Symbol)$/` (`doc-cdc`), captures `__webdriver_script_func` source (`doc-wsf`), checks Phantom/Nightmare/Awesomium/Sequentum, runs WebGL-in-Worker + Proxy/`prepareStackTrace` anti-hook, and probes extensions via synchronous XHR to `chrome-extension://`.
+
+### 8.12 `is_pan` card-number regex + `is_trusted` on every event *(Riskified)*
+- **What it does:** Far from a "thin sensor," Riskified's beacon probes `serviceWorker`, `navigator.brave`, Safari & Chrome `storage.estimate()` incognito, Battery API, unmasked WebGL, `input:-webkit-autofill`, and clipboard — and stamps every input event with `is_trusted` (`event.isTrusted`) plus **`is_pan`** (`/^[\\-0-9]{13,23}$/`) to detect card-number-shaped entry.
+
+### 8.13 `4410 Hz / 5 s` emulator audio trap + advisory `tampered*` lie detector *(Sift)*
+- **What it does:** Sift DOES ship a client-side lie detector (`tamperedLanguage_`, `tamperedResolution_`, `tamperedOS_`, `tamperedBrowser_` → `tl/tr/ts/tb`, `wd`, `ab`, `inc`, `npe`) as advisory flags, plus an `OfflineAudioContext` render at **4410 Hz / 5 s** (`fmf`) returning `-1` on emulator heuristics alongside Android (`SharedWorker`/orientation ≥2-of-4) and iOS (`DeviceMotionEvent`/`ongestureend`/`standalone` ≥3-of-4) emulator detectors.
+
+### 8.14 ~40-entry exotic-API `enumerationOrder` + ~100-name plugin/emulator blocklist *(NoFraud)*
+- **What it does:** NoFraud's `enumerationOrder` maps ~40 exotic `navigator` APIs (`usb`, `hid`, `serial`, `xr`, `requestMIDIAccess`, `gpu`, `devicePosture`, `storageBuckets`, Privacy Sandbox `runAdAuction`/`canLoadAdAuctionFencedFrame`) and checks `navigator.plugins` against a hardcoded ~100-name toolbar/emulator blocklist (`BlueStacks Install Detector`, `Citrix ICA Client`, `BitCometAgent`, `Alipay Security Control 3`).
+
+### 8.15 `AUTOFILL` / `REPLACEMENT` behavioral taxonomy + full DFP stack *(Socure)*
+- **What it does:** Behind its KYC pitch, Socure's public bundle ships a complete DFP stack (`CanvasSensor`, `AudioSensor` 10 kHz / 4500 samples, `WebRtcSensor` STUN, `BatterySensor`, unmasked WebGL, UA-CH, `enumerateDevices`, `windowGlobalCount`, `evalLength`, `prepareStackTrace`) and explicitly distinguishes **`AUTOFILL`** and **`REPLACEMENT`** from `CUT`/`PASTE`.
+
+### 8.16 `Blob`-URL & `new Worker` try/catch tells + `MutationObserver` guard *(Oscilar)*
+- **What it does:** Wraps `new Worker` and `URL.createObjectURL(new Blob([], {type:"text/javascript"}))` in try/catch factories so worker/CSP/extension blocking becomes a bot tell, paired with `Function.prototype.toString`, `getOwnPropertyDescriptor`, `MutationObserver` stub detection, and `debuggerActive`.
+
+### 8.17 `vivobrowser`-gated WebRTC STUN IP harvest + regex `toString` check *(TikTok `webmssdk`)*
+- **What it does:** Opens `RTCPeerConnection` to `stun:stun.l.google.com:19302` (`createDataChannel("")` + `createOffer()`) to scrape local/reflexive IPv4/IPv6 candidates (gated only by a `vivobrowser` UA check), flushes via `sendBeacon` on `pagehide`/`visibilitychange`, checks `Function.prototype.toString` against `/\\s*\\(\\)\\s*{\\s*\\[\\s*native\\s+code\\s*]\\s*}\\s*$/`, and logs `isTrusted` per mouse/touch/key class map.
+
+### 8.18 Prebid `auctionManager` Proxy + `srcdoc` ad-iframe rewriter *(GeoEdge `grumi.js` in NYTimes)*
+- **What it does:** Not a passive auditor — monkey-patches `fetch`/`XHR`/`postMessage`/`MessageChannel`/`MutationObserver`, **proxies Prebid's `auctionManager`**, and rewrites same-origin ad iframes into `srcdoc` clones in flight.
+
+### 8.19 ECDSA P-256 Device-Bound Keys *(Kraken `frontend.js`)*
+- **What it does:** Alongside PoW (`double-SHA-256`) and a `__playwright` probe, Kraken builds scoped hardware/device keys (`kraken-device-bound-key-account-scope\\0<account>\\0<scope>` → SHA-256 → ECDSA P-256) with strict `extractable === ("public" === type)` and single-usage (`sign`/`verify`) validation — separating cost (PoW) from device identity (non-extractable private key).
+
+### 8.20 Embedded FingerprintJS OSS + ≥3-of-4 headless heuristic *(TrafficGuard)*
+- **What it does:** Decompressed `tg.js` embeds FingerprintJS OSS (`sourcesToLoad`, `OfflineAudioContext`, unmasked WebGL) plus a `DOMRectList` / `RTCPeerConnectionIceEvent` / `SVGGeometryElement` / `ontransitioncancel` ≥3-of-4 headless check.
+
+### 8.21 Additional surgical refinements from the deep pass
+- **reCAPTCHA v2 (`recaptcha__en.js`):** *Does* call `navigator.userAgentData.getHighEntropyValues` and `navigator.mediaDevices.enumerateDevices()` (checking `kind === "videoinput"` for camera presence).
+- **Fingerprint Pro:** `s71` leaks the full window/location/ancestor origins (`w`/`l`/`a` cross-origin ancestor probe), and `s145` dumps the full `Navigator`-prototype method inventory including Privacy Sandbox `adAuctionComponents`/`runAdAuction`.
+- **Castle:** Automation sweep is 7+ strings deep (`domAutomation`, `__phantomas`, `callPuppeteer.callbacks`, `driver`, `unwrapped`, `pdfViewerEnabled`) across a `SharedWorker` + Blob-URL + sandboxed iframe mesh, plus active `chatgpt-sidebar` / `sidebarr-app` DOM queries.
+- **Kount:** Baseline accepted `/md` payloads carried SwiftShader (`0x0000C0DE` Subzero) with HTTP 200, plus a third client-asserted anchor (`kddcgid`) beside `ss` and FPCV.
+- **Keyring (Oak):** Captures `HeadlessChrome`, blank `userAgentData`, SwiftShader `0x0000C0DE`, and `charging:true/level:1` in plaintext yet scores *none* of them in `anomalies.data.MAJOR`, and emits a second client-asserted 8-hex anchor (`__mini_print__`).
+- **Coinbase:** Dedicated `fp.coinbase.com` host appears in the bundle domain map alongside an HMAC helper (`Qc0`), XHR `Proxy` observer, and `navigatorInformation` (`serviceWorkerStatus`, `isLowEndDevice`).

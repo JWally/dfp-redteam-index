@@ -678,3 +678,14 @@ Grades are **proof-of-model**, not *turnkey-bypass difficulty*: a grade-2 vendor
 ---
 
 *End of category: Bot Managers & Challenges. Next: `02-…` (see atlas index).*
+---
+
+## Deep-Pass Re-Validation Addendum (Full-Bundle Static RE)
+
+- **HUMAN / PX (`px-captcha.js` + `px-main.js`):** The press-and-hold captcha is backed by a **WASM trajectory oracle** (`WebAssembly.instantiate`), not pure DOM JS; `px-main.js` reads **`performance.getEntriesByName(...)[0].serverTiming`** descriptions as a server→client nonce echo; decoded plaintext bodies explicitly emit `isSequentum`, `isSeleniumChromeDefault`, `isWebGLInconsistent`, `isAutomatedWithCDP`, and `hasInconsistentChromeObject`.
+- **DataDome (`tags.js`):** The challenge frame (`id="ddChallengeBody…"`, via `datado.me` / `captcha-delivery.com`) is a **`sandbox`ed iframe requesting `allow="accelerometer; gyroscope; magnetometer"`** (motion-sensor probe); pointer biometrics capture both `getCoalescedEvents` and **`getPredictedEvents`** plus one-shot `m_pp` pressure; `obe` fires a `HEAD` request to `chrome-extension://oojibhnkahnabembdeoicblilpbfmnhg/icon.0024de64.png`.
+- **Cloudflare Turnstile:** Mounts inside a **closed Shadow Root** (`attachShadow({mode:"closed"})`) + `sandbox`ed `cross-origin-isolated` iframe; runtime `fbe` checks `"[native code]"` and audits `Reflect.get(iframe, "contentWindow")` / `"contentDocument"` alongside reflection/timing primitives in the folded tables.
+- **hCaptcha (`hsw.js` 1.5 MB):** Wraps its `WebAssembly.instantiate(lt, LP)` import object in a **`Proxy` trap** (`new Proxy(baW, { get(...) })`) decoding imports through `aIW` / `Oj` string cache; the `atob` layer is a percent-encoded XOR/URI chain over discrete base64 string-table entries + a separate WASM byte array.
+- **Kasada (`p.js`):** Opcode dispatch is **`new Proxy([fn, fn, ...])`** over closure handlers (not a `switch`); the VM actively writes `[native code]` onto its own wrappers via `getPrototypeOf`/`getOwnPropertyDescriptor`/`bind`; checks `isTrusted` + `visibilitychange` + `contentWindow`; exfiltrates over **both** `XMLHttpRequest.setRequestHeader` and `navigator.sendBeacon`.
+- **Arkose Labs (`arkose-api.js`):** Reads `.asto` → `asyncTimeout` and `.agto` → `aiAgentExtensionTimeout` alongside string constants `MANUS_`, `pplx-a`, and `AI_BRO`.
+- **Akamai (`tap.js`):** Observed 34 reads / 21 kinds is the live-page subset; full latent hook surface spans 40+ APIs including WebGPU `requestAdapter`, `SpeechSynthesis.getVoices`, `enumerateDevices`, `requestMIDIAccess`, `getGamepads`, `RTCPeerConnection`, and `navigator.locks`.

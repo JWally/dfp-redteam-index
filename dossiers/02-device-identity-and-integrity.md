@@ -444,3 +444,13 @@ Consolidated findings across the cohort, plus corrections to earlier single-vend
 3. **Cross-check the browser's own story** — main/world/worker/iframe disagreement, measured-vs-computed timezone, UA vs UA-CH vs `appVersion` — as *input*, not as a bit.
 4. **Keep the fingerprint advisory** and weight it server-side against graph history (device-first-seen, IP reputation) and relay IP/TLS context.
 5. **Treat all client obfuscation as nuisance, not boundary** — assume the payload is readable and rewritable, and design the server accordingly.
+---
+
+## Deep-Pass Re-Validation Addendum (Full-Bundle Static RE)
+
+- **Verisoul:** Hardcodes `chrome-extension://ghbmnnjooekpmoecnnnilnnbdlolhkhi/page_embed_script.js` (**Google Docs Offline**) right next to `not_chrome_desktop` / `antiDetectChrome` — flagging its *absence* on desktop Chrome as a stripped/anti-detect profile; DRM stack also carries **`drmWVAttest` / `drm_wv_cert`** (Widevine certificate attestation) and a `__vs_disable_drm` kill-switch.
+- **iovation (TruValidate):** `wdp-snare-5.2.2.js` is readable at the tag level (`ADWDRV`, `JLANGS`, `BATL`, `CHUA`, `RTCSDP`, `PTYP`, `CLIP`, `PMDIMS`) — not an opaque source black box; runs **same-origin `MessageChannel`/`iframe` re-execution** (`wdp-msg-01`, `ADWCTFERR`), base64-decoded TURN/STUN credentials with WebRTC SDP exfil (`RTCSDP`), pointer `pressure`/`tangentialPressure`, clipboard (`CLIP`), and `devicemotion` (`AXEL`/`AXINT`).
+- **Fingerprint Pro:** `s71` leaks the full window/location/ancestor origins (`w`/`l`/`a` cross-origin ancestor disclosure), and `s145` dumps the full `Navigator`-prototype method inventory including Privacy Sandbox `adAuctionComponents`/`runAdAuction`/`canLoadAdAuctionFencedFrame`.
+- **Castle:** Automation sweep is 7+ strings deep (`domAutomation`, `__phantomas`, `callPuppeteer.callbacks`, `driver`, `unwrapped`, `pdfViewerEnabled`) across a `SharedWorker` + Blob-URL + sandboxed iframe mesh, with live `document.querySelector("chatgpt-sidebar")` and `getElementById("sidebarr-app")` calls.
+- **SEON:** Decoded string table also probes **`ModelContext`** (WebMCP) alongside `LanguageDetector`/`Summarizer` + `com.openai.chat` in its mobile package catalog; builds a live `SharedWorker` construction trap (`SecurityError: denied to origin 'null'`) and runs `Function.prototype.toString` / `at Object.apply` / `getOwnPropertyDescriptor` anti-hook checks.
+- **Stytch:** `stytch_schema_names.txt` provides a near-complete collector schema dictionary (`fp_canvas`, `fp_webgl`, `UNMASKED_VENDOR_WEBGL`, `getPreferredCanvasFormat`, `getHighEntropyValues`, `getSetCookie`, `checkVisibility`, `showPicker`, `computedTiming`, `createDynamicsCompressor`).

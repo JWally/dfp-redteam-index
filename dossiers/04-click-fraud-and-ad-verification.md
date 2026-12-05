@@ -762,3 +762,11 @@ Several click-fraud studies were cross-read for this document. Any earlier menti
 - **Verdicts were rarely observable.** Most vendors don't return a score to the page, so "accepted" means "the collector didn't reject the request," not "the score was fooled." Only Adscore's *reject* is a hard, positive result.
 - **Out-of-band remediation is invisible to a red team.** Lunio, ClickGUARD, ClickPatrol, and DoubleVerify's pre-bid path cannot be measured from a browser; their tamper results are lower-confidence than the in-page sensors.
 - **All artifacts are dated `2026-12-01` / `2026-12-02`** and named in the per-vendor tables; the raw captures are the source of truth, and these verdicts are reproduced from them.
+---
+
+## Deep-Pass Re-Validation Addendum (Full-Bundle Static RE)
+
+- **DoubleVerify (`dv-measurements11498.js` / `11166.js`):** Calls **`window.modelContext.getTools()`** (W3C WebMCP in-browser LLM tool registry) and stores the result in **`dvpf_wmhec`**, paired with `__generateAccessibilityTree`, `hasFocus()`, a four-prefix `$wdc_/$cdc_/cdc_/wdc_` sweep (with `Array/Object/Promise/Proxy/Symbol/JSON` allowlist), `isTrusted` click traps, Proxy-hook detection, and a `srcdoc`+`ontouchstart` headless discriminator.
+- **CHEQ (`melio-engine-47f20c4e.js`):** Full bot-detection and extension-probing engine: sweeps `K.slice(-300)` with `/^cdc_[a-zA-Z0-9]{22}_(Array|Promise|Symbol)$/` (`doc-cdc`), captures `__webdriver_script_func` source (`doc-wsf`), checks Phantom/Nightmare/Awesomium/Sequentum, runs WebGL-in-Worker + Proxy/`prepareStackTrace` anti-hook, and probes `chrome-extension://` via synchronous XHR.
+- **TrafficGuard (`tg.js`):** Decompressed bundle embeds **FingerprintJS OSS** end-to-end (`sourcesToLoad`, `OfflineAudioContext`, unmasked WebGL) plus a `DOMRectList` / `RTCPeerConnectionIceEvent` / `SVGGeometryElement` / `ontransitioncancel` ≥3-of-4 headless heuristic.
+- **Cohort scope note:** Artifacts also include a 10th tag (`Oraami`, `oraami-tracker.js` / `collector.oraami.com`).

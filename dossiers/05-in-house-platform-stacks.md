@@ -643,3 +643,13 @@ This section reconciles the platform-stack findings against the corpus and recor
 ### Bottom line
 
 Across all six stacks the same line holds: **the client is a data source, the server is the boundary.** The stacks that accept this (Kraken, reCAPTCHA, Binance, Coinbase, DataDome) are sound within their scope; the one that leans hardest on client-side obfuscation (TikTok) is materially deeper than the rest but still falls to tracing, and its security weight is correctly placed on the *server-side access decision* it never let us observe. For a builder: **copy the server-verified proof shapes (PoW, timestamp+nonce signatures, granted receipts), copy the context-binding and per-request freshness, and avoid shipping your authority to the client.**
+---
+
+## Deep-Pass Re-Validation Addendum (Full-Bundle Static RE)
+
+- **Binance (`awswaf-challenge.js` 674 KB):** Fronted by **AWS WAF multi-worker SHA-256 hashcash PoW** (`hashcashSha2`, `difficulty`, `00000000`, `found solution hash`, `bodyEncryptObfuscate`, auto-refreshing `acquireRefreshedToken()`) plus behavioral biometrics (`mouseCycles`, `touchCycles`, `keyCycles`, `totalFocusTime`, `prefilled`) and a Selenium/Phantom/WebDriver sweep.
+- **TikTok (`webmssdk`):** Adds an active network side-channel — `RTCPeerConnection` STUN IP harvest (`stun:stun.l.google.com:19302`, gated only by a `vivobrowser` UA check) + `sendBeacon` unload flush — plus a regex `Function.prototype.toString` native-code spoof check and `isTrusted`-tagged mouse/touch/keyboard class maps.
+- **Kraken (`frontend.js`):** Alongside double-SHA-256 PoW, ships **ECDSA P-256 Device-Bound Keys** (`kraken-device-bound-key-account-scope\0<account>\0<scope>`, strict `extractable === ("public" === type)` check), a `__playwright` probe, and a Marlin-class vendor enum (`entity_verification` / `2fa_update`).
+- **EveryDollar (reCAPTCHA v2 `recaptcha__en.js` 829 KB):** *Does* probe `navigator.userAgentData.getHighEntropyValues` and `navigator.mediaDevices.enumerateDevices()` (camera presence check `kind === "videoinput"`), refining the earlier "no mediaDevices/UACH" summary.
+- **Coinbase (`exchange.index.js`):** Dedicated `fp.coinbase.com` host exists in the bundle domain map alongside an HMAC helper (`Qc0`), XHR `Proxy` observer, and `navigatorInformation` (`serviceWorkerStatus`, `isLowEndDevice`).
+- **New York Times (GeoEdge `grumi.js` + DoubleVerify):** GeoEdge `grumi.js` is an active in-flight interceptor — monkey-patching `fetch`/`XHR`/`postMessage`/`MessageChannel`/`MutationObserver`, **proxying Prebid's `auctionManager`**, and rewriting same-origin ad iframes into `srcdoc` clones — while bundled DV (`dv-measurements11166.js`) probes `navigator.modelContext` (WebMCP).

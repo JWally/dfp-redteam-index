@@ -470,3 +470,18 @@ The **server side cannot help**: the fetch originates from the extension host, a
 ---
 
 *End of `guide_AI_AGENTS_AND_EXTENSIONS.md`. Tenant keys are redacted throughout (`<redacted-tenant-ddjskey>`); Marlin is summarized architecturally only; no third-party fingerprinting deployment details are reproduced.*
+
+
+---
+
+## 2.11 Deep-Pass Addendum — Newly Discovered AI-Agent, WebMCP & Extension Probes
+
+Our second full-bundle static RE pass across all 33 public vendor repos uncovered five additional signals that broaden both matrices above:
+
+| Vendor | Category | Concrete Probe / Symbol | Why It Matters |
+|---|---|---|---|
+| **DoubleVerify** (`dv-measurements11498.js` / `11166.js`) | **WebMCP / AI-Agent** | Calls **`window.modelContext.getTools()`** → stashes result in **`dvpf_wmhec`**, paired with `__generateAccessibilityTree` and `hasFocus()` | First ad-verification vendor observed probing the emerging W3C **WebMCP** in-browser LLM tool registry. |
+| **SEON** (`decoded-strings.json`) | **WebMCP + On-Device AI + Mobile AI** | Probes **`ModelContext`** alongside `LanguageDetector` / `Summarizer`, and includes **`com.openai.chat`** in its mobile/in-app package catalog | Moves SEON from pure on-device AI capability checks into explicit WebMCP + AI-app surface detection. |
+| **CHEQ** (`melio-engine-47f20c4e.js`) | **Extension Enumeration** | Synchronous XHR probing of **`chrome-extension://`** resources (paired with full `$cdc_`/`__webdriver_script_func`/Sequentum detection) | Places CHEQ alongside Akamai, DataDome, Verisoul, and Adscore as an active `chrome-extension://` prober. |
+| **Verisoul** (`decode-map-uniq.json`) | **Extension Absence-as-Anti-Detect** | Hardcoded `HEAD` probe to `chrome-extension://ghbmnnjooekpmoecnnnilnnbdlolhkhi/page_embed_script.js` (**Google Docs Offline**) adjacent to `not_chrome_desktop` / `antiDetectChrome` | Clever inversion: instead of hunting for *malicious* extensions, flags the **absence** of Chrome's default preinstalled extension to spot stripped/headless/anti-detect profiles. |
+| **Castle** (`decoded string table` + live tap) | **AI Sidebar Canary** | Active `document.querySelector("chatgpt-sidebar")` and `getElementById("sidebarr-app")` calls on every load | Confirms Castle's AI-assistant DOM queries execute live, not just as dead strings. |
