@@ -2,7 +2,7 @@
 
 > **Scope.** This guide synthesizes the two newest detection frontiers found across the `dfp-redteam-index` corpus: (1) **AI-agent attribution and on-device AI probes**, and (2) **Chrome extension fingerprinting**. It is a *synthesis* — every mechanism, vendor signal, and quoted field here is drawn from the primary sources. Where a claim is static-only, unproven live, or has been corrected, that is stated explicitly.
 >
-> **Privacy & naming.** The **Keyring** (`dfp-redteam-keyring-oak`) / **Keyring OICU (development)** (`dfp-redteam-keyring-oicu`) naming is used throughout. The **Sardine** study is summarized at the architectural level only. No merchant secrets, tenant keys, or weaponized scripts are reproduced. See [`../README.md`](../README.md) for the corpus map and the [`../dossiers/01..05-*.md`](../dossiers/) files for per-vendor depth.
+> **Privacy & naming.** The **Keyring** (`dfp-redteam-keyring-oak`) / **Keyring OICU (development)** (`dfp-redteam-keyring-oicu`) naming is used throughout. The **Marlin** study is summarized at the architectural level only. No merchant secrets, tenant keys, or weaponized scripts are reproduced. See [`../README.md`](../README.md) for the corpus map and the [`../dossiers/01..05-*.md`](../dossiers/) files for per-vendor depth.
 >
 > **Read-only.** All live proofs cited were run on an **isolated localhost harness** against the *public* sensor bundle; no merchant, no credentials, no telemetry forwarded, no third party targeted.
 
@@ -38,7 +38,7 @@ Two things follow from "cheap":
 |---|---|---|---|---|
 | **Forter** | **Yes — 10 detectors** | Perplexity, Perplexity Comet, Browserbase, Stagehand/"director", Skyvern, Magnitude, Manus, Grok/xAI, Muse, Browser Use | DOM selectors, injected globals, `postMessage` handshake, stack-frame names, native-method hooks | `opd.{isAiAgent,isAiBrowser,aiAgentBrand}` |
 | **DataDome** | **Yes** (prior build; signals still in inventory) | Genspark (`gai`), Sequentum (`sqt`), Perplexity (`pcb`), Stagehand (`sgb`), Claude/Browser Use (`cld`), Fellou (`fai`), Arc (`arc`) | globals, DOM/CSS, `attachShadow`/stack, extension/resource checks | `gai`/`sqt`/`pcb`/`sgb`/`cld`/`fai`/`arc` (booleans) |
-| **Sardine** | **Yes** | **Claude for Chrome** | `MutationObserver` on `claude-agent-*` DOM IDs → `postMessage("p207",{o:"cl"})` | `p207` / `cl` |
+| **Marlin** | **Yes** | **Claude for Chrome** | `MutationObserver` on `claude-agent-*` DOM IDs → `postMessage("p207",{o:"cl"})` | `p207` / `cl` |
 | **Castle** | **Partial** | ChatGPT sidebar (`chatgpt-sidebar`) | canary DOM farm | canary selector |
 | **Arkose** | **Partial** | AI-agent extension timeout + string fragments (`AI_BRO`, `MANUS_`, `CHATGP`, `pplx-a`, `claude`) | extension probe timeout | `aiAgentExtensionTimeout` |
 | **Akamai** | **Indirect** | Claude (`fcoeoabgfenejglbffodgkkbkcdhcgfn`), ChatGPT-for-Google (likely) | 61-ID extension enumeration | `ext` mask |
@@ -48,7 +48,7 @@ Two things follow from "cheap":
 
 **Three distinct questions are being asked here** — do not conflate them:
 
-1. **"Is this a *named agent*?"** → Forter (10 brands), DataDome (7), Sardine (Claude for Chrome). *Attribution.*
+1. **"Is this a *named agent*?"** → Forter (10 brands), DataDome (7), Marlin (Claude for Chrome). *Attribution.*
 2. **"Is this a *named agentic browser*?"** → Forter's `isAiBrowser` (Comet-style), DataDome's `gai`/`fai`/`arc`. *The new axis: agentic browsers are detected as browsers, not just bots.*
 3. **"Does this browser *have on-device AI capabilities*?"** → SEON. A different question with a different (coarser) answer.
 
@@ -87,7 +87,7 @@ Each row injects exactly one marker *before* the sensor runs; the verdict is rea
 | `#claude-agent-stop-container`/`-glow-border`/`-animation-styles` | **no flip** — Forter does not detect Claude |
 | `.geminiLB1Ad` | **no flip** — Forter does not detect Gemini |
 
-**The two negative controls are as informative as the positives:** Forter detects **neither** Claude **nor** Gemini, even though the Claude DOM IDs are exactly what Sardine watches (`claude-agent-stop-container`, etc., see §1.5). Vendors disagree on what counts as an "agent" — Forter's model is tool/automation stacks, Sardine's is Claude for Chrome specifically.
+**The two negative controls are as informative as the positives:** Forter detects **neither** Claude **nor** Gemini, even though the Claude DOM IDs are exactly what Marlin watches (`claude-agent-stop-container`, etc., see §1.5). Vendors disagree on what counts as an "agent" — Forter's model is tool/automation stacks, Marlin's is Claude for Chrome specifically.
 
 ### 1.3.2 Detector internals — one row per brand
 
@@ -136,16 +136,16 @@ DataDome's prior build ships explicit anti-detect/agent checks (lines 2007–203
 
 **Two interesting mechanism shifts:**
 
-- `sgb`/`cld` show DataDome hooks **`attachShadow`** and **`MutationObserver`** — the same reasoning as Sardine and the same reasoning as Browser Use's `data-browser-use-highlight` attributes: agents that *draw* into the page must use the same DOM APIs you can watch.
+- `sgb`/`cld` show DataDome hooks **`attachShadow`** and **`MutationObserver`** — the same reasoning as Marlin and the same reasoning as Browser Use's `data-browser-use-highlight` attributes: agents that *draw* into the page must use the same DOM APIs you can watch.
 - `sqt` reaches through **`window.external`** — an odd, legacy surface — which means even the scraper's *bridge object* can be a tell.
 
 **Caveat (important).** The **current** `v5.11.2` `tags.js` we saved does **not** contain these literals; they may be encoded or tenant-gated. The **semantics above are from the prior build**; the **signal names remain in the current inventory**. Treat DataDome's named-agent checks as "shipped earlier, possibly still live" rather than "verified in the latest bundle."
 
-## 1.5 Sardine — Claude for Chrome (architectural summary)
+## 1.5 Marlin — Claude for Chrome (architectural summary)
 
-> **Study note.** Sardine is treated as a private study; only the architectural takeaway is summarized below, without internal paths or tenant details.
+> **Study note.** Marlin is treated as a private study; only the architectural takeaway is summarized below, without internal paths or tenant details.
 
-Sardine's collector contains a **dedicated, single-brand class** for Claude for Chrome. The high-level shape:
+Marlin's collector contains a **dedicated, single-brand class** for Claude for Chrome. The high-level shape:
 
 ```text
 class <collector>:
@@ -210,7 +210,7 @@ SEON's string table carries `ModelContext`, `LanguageDetector`, `Summarizer`, `l
 
 These are **on-device AI API capability probes** — Chrome's built-in AI surface (language detection, summarization, model context). They answer a **fundamentally different question**:
 
-> **"Does this browser have AI APIs?"** (SEON) *versus* **"is this a named agent?"** (Forter/DataDome/Sardine).
+> **"Does this browser have AI APIs?"** (SEON) *versus* **"is this a named agent?"** (Forter/DataDome/Marlin).
 
 The distinction is semantic and practical: a *user's ordinary Chrome* may have the on-device APIs enabled, while *no AI agent* is running. The two questions deserve **separate fields and separate interpretations** — the corpus is careful not to conflate them, and so should any downstream sig.
 
@@ -314,7 +314,7 @@ Crucially, the request is **cross-origin but not blocked** for web-accessible re
 | Forter | 0 | — | — | — | named AI agents, not extensions |
 | Cloudflare | 0 | — | — | — | no extension scheme |
 | Arkose | 0 | — | — | — | no extension scheme |
-| Sardine | 0 | — | — | — | no extension scheme |
+| Marlin | 0 | — | — | — | no extension scheme |
 
 **Headline:** **Google Docs Offline** (`ghbmnnjooekpmoecnnnilnnbdlolhkhi/page_embed_script.js`) is the **shared "real Chrome" canary** — three vendors independently probe the **same** ID. Akamai alone does a bulk sweep.
 
@@ -469,4 +469,4 @@ The **server side cannot help**: the fetch originates from the extension host, a
 
 ---
 
-*End of `guide_AI_AGENTS_AND_EXTENSIONS.md`. Tenant keys are redacted throughout (`<redacted-tenant-ddjskey>`); Sardine is summarized architecturally only; no third-party fingerprinting deployment details are reproduced.*
+*End of `guide_AI_AGENTS_AND_EXTENSIONS.md`. Tenant keys are redacted throughout (`<redacted-tenant-ddjskey>`); Marlin is summarized architecturally only; no third-party fingerprinting deployment details are reproduced.*

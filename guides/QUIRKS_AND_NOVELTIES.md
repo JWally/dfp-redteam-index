@@ -1041,9 +1041,9 @@ the real signal — the statistical one is theater.
 **What to lift.** Check the **native source** of `crypto.getRandomValues` and
 `crypto.randomUUID`; the values themselves are noise.
 
-### 5.7 Sardine's local-port scan + `rrweb` recorder *(Sardine)*
+### 5.7 Marlin's local-port scan + `rrweb` recorder *(Marlin)*
 
-**What it does.** Sardine's sensor combines two probes: (a) a **local-network
+**What it does.** Marlin's sensor combines two probes: (a) a **local-network
 port scan** via short-`timeout` `fetch`/`<img>`/`<script>` probes to a fixed set
 of ports (common dev-server, RPC, and internal-service ports), used as a
 **local-network-profile tell**; and (b) an inline **`rrweb` recorder** that
@@ -1073,7 +1073,7 @@ recorder; sample at low frequency and dedupe mutations server-side.
 
 ### 5.8 The OPFS stall — quota API hang on fresh origins *(cross-vendor observation)*
 
-**What it does.** Several vendors (Fingerprint Pro and Sardine among them) call
+**What it does.** Several vendors (Fingerprint Pro and Marlin among them) call
 **`navigator.storage.getDirectory()`** (OPFS) or `navigator.storage.estimate()`
 on a scratch `FileSystemDirectoryHandle`. On a **fresh origin** in some
 browsers, the promise **stalls** (never resolves) until storage service
@@ -1263,7 +1263,7 @@ vendor and the single "why it's clever" hook. Use it as a lookup table.
 - **5.4** Fingerprint Pro — **CSS-trigonometry / `@supports` probe**. *CSS support ⇒ version guard.*
 - **5.5** Fingerprint Pro — **FileSystem / storage quota probe**. *Quota as profile-age proxy.*
 - **5.6** Fingerprint Pro — **RNG-quality / `crypto` probe**. *Nativity, not the values.*
-- **5.7** Sardine — **local-port scan + `rrweb` recorder**. *Network-context tell + replay stream.*
+- **5.7** Marlin — **local-port scan + `rrweb` recorder**. *Network-context tell + replay stream.*
 - **5.8** — **The OPFS stall**; quota API hangs on fresh origins. *The hang itself is the signal.*
 - **5.9** — **The hardware-tell summary**; what earns its keep, what doesn't.
 

@@ -884,13 +884,13 @@ What stayed opaque: identity graph and document-analysis scoring.
 
 ---
 
-## Sardine — high-level architectural note (private repo)
+## Marlin — high-level architectural note (private repo)
 
-> **Note:** Sardine's implementation lives in a private repository and was not disassembled. The following is a high-level architectural summary only; no internals, keys, or payload schemas are asserted.
+> **Note:** Marlin's implementation lives in a private repository and was not disassembled. The following is a high-level architectural summary only; no internals, keys, or payload schemas are asserted.
 
-Sardine positions itself as a **behavioral + device + network risk** platform, combining browser/device signals with behavioral biometrics (mouse/keyboard/touch dynamics) and a consortium network signal. Architecturally, the sensor feeds a server-side decisioning engine that also consumes merchant transaction events — similar in shape to other event-stream plus sensor hybrids in this category. The public integration surface is a JS snippet plus server APIs for transaction/session ingestion and decision retrieval.
+Marlin positions itself as a **behavioral + device + network risk** platform, combining browser/device signals with behavioral biometrics (mouse/keyboard/touch dynamics) and a consortium network signal. Architecturally, the sensor feeds a server-side decisioning engine that also consumes merchant transaction events — similar in shape to other event-stream plus sensor hybrids in this category. The public integration surface is a JS snippet plus server APIs for transaction/session ingestion and decision retrieval.
 
-From a **builder's comparison standpoint**, treat Sardine as (a) behavioral-biometrics-strong, (b) network/consortium-informed, and (c) server-authoritative for decisions, with the usual caveat that browser-side signals are only as trustworthy as the server-side binding behind them. No client-side crypto-envelope or per-page-nonce design is asserted here because the internals were not reviewed.
+From a **builder's comparison standpoint**, treat Marlin as (a) behavioral-biometrics-strong, (b) network/consortium-informed, and (c) server-authoritative for decisions, with the usual caveat that browser-side signals are only as trustworthy as the server-side binding behind them. No client-side crypto-envelope or per-page-nonce design is asserted here because the internals were not reviewed.
 
 ---
 
@@ -918,7 +918,7 @@ This section records what changed between earlier drafts/notes and the findings 
 
 - **Risk verdicts** for every vendor were out of reach (server-side, gated APIs). All "decision tested" rows are ingestion-acceptance observations, not scoring outcomes.
 - **Oscilar tenant sample** was two tenants; "global fixed key" is a strong inference, not an exhaustive audit.
-- **Sardine** internals were not reviewed (private repo); the note is architectural context only.
+- **Marlin** internals were not reviewed (private repo); the note is architectural context only.
 - **Mobile SDKs** for Accertify/InAuth and Socure were not disassembled; findings are web-bridge only.
 - **Proprietary scoring graphs** (AIN, Kount 360, Sift Score, Ravelin event stream, Deduce identity graph, Socure identity graph) were not traced.
 
@@ -939,6 +939,6 @@ This section records what changed between earlier drafts/notes and the findings 
 | Deduce | — | None observed | No | Graph-based |
 | Ravelin | Yes (bootstrap) | None observed | No | No |
 | Socure | — | None observed | No | Identity graph |
-| Sardine | Not reviewed | Not reviewed | Not reviewed | Not reviewed |
+| Marlin | Not reviewed | Not reviewed | Not reviewed | Not reviewed |
 
 *End of dossier.*

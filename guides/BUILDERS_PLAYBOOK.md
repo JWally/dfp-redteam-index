@@ -62,7 +62,7 @@ ROI here = **cheap to implement, stable across tools, hard to spoof, and covers 
 | **9** | **Native-source canaries + own-vs-prototype checks** (`Function#toString` on natives; `__playwright__binding__`) | Forter `T10`/`T51`/`T92`/`T93`; Fingerprint Pro `s166`; Arkose `wh` | Med | **High** | Med (some legit frameworks patch natives) |
 | **10** | **Double-render pixel diff** (render twice, diff) | Forter `rndrtl` — Chrome/Patchright `0/90000`, **Camoufox `90000/90000`** | Med | **High** | Low |
 | **11** | **Server-verified PoW + IP-echo / key-gated verdict** | ClickGUARD (real hashcash, re-verified server-side); Adscore (IP echo + server hash); Cloudflare Device Check | Med | High | Low (but tune difficulty) |
-| **12** | **Named AI-agent attribution** (DOM selectors, injected globals, `postMessage`, CSS-class scans, stack-function names) | Forter `opd` **10 named detectors, live-proven 9/10**; DataDome 7; Sardine Claude `MutationObserver`; Castle `chatgpt-sidebar` | Low | Med (fast-rotating) | Low–Med (new-browser churn) |
+| **12** | **Named AI-agent attribution** (DOM selectors, injected globals, `postMessage`, CSS-class scans, stack-function names) | Forter `opd` **10 named detectors, live-proven 9/10**; DataDome 7; Marlin Claude `MutationObserver`; Castle `chatgpt-sidebar` | Low | Med (fast-rotating) | Low–Med (new-browser churn) |
 
 ### 2.2 Concrete examples and *why* each works
 
@@ -88,7 +88,7 @@ ROI here = **cheap to implement, stable across tools, hard to spoof, and covers 
 
 **(11) Server-verified PoW + IP-echo.** ClickGUARD's hashcash is actually re-verified server-side (contrast Kasada). Adscore echoes your IP + a server-issued hash from `4/6.adsco.re` and mints per-visitor probe hostnames; the echo is **anti-spoof input, not a verdict**, and the score is key-gated. **Why it works:** the server binds the answer to the IP it saw and independently checks the work. A PoW the server never checks is theater.
 
-**(12) Named AI-agent attribution.** Forter's `opd` ships **10 named detectors** (Perplexity/Comet DOM `[id^="pplx-agent-"]`, Browserbase CSS `.bb-custom-*`, Stagehand `__stagehandInjected`, Skyvern globals, Magnitude shadow-DOM adapter, Manus `__agentAction__` postMessage, Grok `data-sand-secret-filled`, Muse native frame functions, Browser Use's stack fn `isInteractiveElement`) with `opd.{isAiAgent,isAiBrowser,aiAgentBrand}` — **live-proven 9/10** on an isolated harness. DataDome ships 7 (`gai`/`sqt`/`pcb`/`sgb`/`cld`/`fai`/`arc`); Sardine observes Claude for Chrome via `MutationObserver` on `claude-agent-*` → `postMessage("p207",{o:"cl"})`; Castle has the minimal canary (`chatgpt-sidebar`); Akamai catches Claude/ChatGPT via its extension sweep. **Why it works:** cheap, specific, and the current differentiator — but it *rotates fast*, so treat it as a category you maintain, not a fixed list. Note the corpus correction: Fingerprint Pro's `s157` is an **automation-framework vector** (`awesomium`/`cef`/`phantomjs`/`selenium`/`webdriver`/`headless_chrome`), **not** an AI-agent marker.
+**(12) Named AI-agent attribution.** Forter's `opd` ships **10 named detectors** (Perplexity/Comet DOM `[id^="pplx-agent-"]`, Browserbase CSS `.bb-custom-*`, Stagehand `__stagehandInjected`, Skyvern globals, Magnitude shadow-DOM adapter, Manus `__agentAction__` postMessage, Grok `data-sand-secret-filled`, Muse native frame functions, Browser Use's stack fn `isInteractiveElement`) with `opd.{isAiAgent,isAiBrowser,aiAgentBrand}` — **live-proven 9/10** on an isolated harness. DataDome ships 7 (`gai`/`sqt`/`pcb`/`sgb`/`cld`/`fai`/`arc`); Marlin observes Claude for Chrome via `MutationObserver` on `claude-agent-*` → `postMessage("p207",{o:"cl"})`; Castle has the minimal canary (`chatgpt-sidebar`); Akamai catches Claude/ChatGPT via its extension sweep. **Why it works:** cheap, specific, and the current differentiator — but it *rotates fast*, so treat it as a category you maintain, not a fixed list. Note the corpus correction: Fingerprint Pro's `s157` is an **automation-framework vector** (`awesomium`/`cef`/`phantomjs`/`selenium`/`webdriver`/`headless_chrome`), **not** an AI-agent marker.
 
 ### 2.3 Also worth borrowing (cheap, high-leverage)
 
@@ -174,7 +174,7 @@ A layered defense, ordered bottom-up. Each layer is independently valuable; impl
 - [ ] **Coordinate-spoofing tells**: `m_fmi` (`pageX===screenX` on first mousemove), `m_scw/m_sch`. *Evidence:* DataDome.
 - [ ] **Timing-ratio forms that survive a slowed control**: `performance.now` precision, collection duration, per-frame/DOM cost, console ratio. *Evidence:* Fingerprint Pro, HUMAN (console ratio), Verisoul.
 - [ ] **Watchdogs that can't be ripped out**: e.g., a 900 ms re-check that fails on "hung/crashed." *Evidence:* Cloudflare `watchCat`.
-- [ ] **AI-agent attribution** as a maintained category: DOM selectors, injected globals, `postMessage` handshakes, CSS-class scans, stack-function names. *Evidence:* Forter `opd` (10, live 9/10); DataDome (7); Sardine (Claude); Castle (`chatgpt-sidebar`); Akamai (extension IDs); Arkose (partial).
+- [ ] **AI-agent attribution** as a maintained category: DOM selectors, injected globals, `postMessage` handshakes, CSS-class scans, stack-function names. *Evidence:* Forter `opd` (10, live 9/10); DataDome (7); Marlin (Claude); Castle (`chatgpt-sidebar`); Akamai (extension IDs); Arkose (partial).
 
 ### Layer 4 — Privacy / Legal Hygiene (non-negotiable)
 
@@ -210,7 +210,7 @@ The corpus is rigorous about what it *didn't* prove; you should be too.
 - **Most exercises did not observe a real merchant decision.** "Collector returned 200" ≠ "risk engine trusted the change." Build your harness to separate *received* from *accepted*.
 - **No cross-host IP/TLS comparison** was run; most tests were one box/one exit. TLS/JA4 reputation is under-validated here.
 - **No production tenant keys** for account-gated vendors (Anura, Lunio, Socure, etc.).
-- **The AI-agent browser class** (Comet, Claude for Chrome, Gemini) is tested at **marker level** (Forter live 9/10; DataDome/Sardine/Castle/Arkose static), **not** as live browsers — no ground truth from a real Comet/Claude/Gemini session. Note the corpus correction: FP `s157` is automation, not AI.
+- **The AI-agent browser class** (Comet, Claude for Chrome, Gemini) is tested at **marker level** (Forter live 9/10; DataDome/Marlin/Castle/Arkose static), **not** as live browsers — no ground truth from a real Comet/Claude/Gemini session. Note the corpus correction: FP `s157` is automation, not AI.
 - **Real mobile / Windows / ARM subjects are missing** across all matrices.
 - **Extension probing** was swept across saved bundles; a dynamically constructed scheme in an unsaved build could be missed. LinkedIn's 6,236-ID BrowserGate suggests the public list is not exhaustive.
 
