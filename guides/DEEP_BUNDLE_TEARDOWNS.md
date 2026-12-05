@@ -1,4 +1,4 @@
-# Deep Static Bundle Teardowns — 7 Heavyweight Unpacks
+# Deep Static Bundle Teardowns — 15 Heavyweight Unpacks
 
 > **Companion to:** [`../README.md`](../README.md) · [`AI_AGENTS_AND_EXTENSIONS.md`](AI_AGENTS_AND_EXTENSIONS.md) · [`QUIRKS_AND_NOVELTIES.md`](QUIRKS_AND_NOVELTIES.md) · [`PROOF_MODELS_AND_CRYPTO.md`](PROOF_MODELS_AND_CRYPTO.md)
 
@@ -13,6 +13,15 @@ After our first pass across all 44 exercises, we went back into the raw multi-me
 5. [5. DoubleVerify (`dv-measurements`) & GeoEdge (`grumi.js`) — Declarative + Imperative WebMCP Probing & Prebid `auctionManager` Proxying](#5-doubleverify-dv-measurements--geoedge-grumijs--declarative--imperative-webmcp-probing--prebid-auctionmanager-proxying)
 6. [6. Google reCAPTCHA v2 (`recaptcha__en.js`) — UACH High-Entropy Probing & `enumerateDevices()` Camera Checks](#6-google-recaptcha-v2-recaptchaenjs--uach-high-entropy-probing--enumeratedevices-camera-checks)
 7. [7. HUMAN / PX (`px-main.js` / `px-captcha.js`) & Kasada (`p.js`) — `Server-Timing` Echo, WASM Captcha & `Proxy`-Dispatched Self-Spoofing VM](#7-human--px-px-mainjs--px-captchajs--kasada-pjs--server-timing-echo-wasm-captcha--proxy-dispatched-self-spoofing-vm)
+
+8. [8. Oscilar (`osc-index-wrapped.js`, 860 KB) — 325 KB AssemblyScript WASM Core (`__new`/`__pin`/`__rtti_base` + 196 Obfuscated Exports)](#8-oscilar-osc-index-wrappedjs-860-kb--325-kb-assemblyscript-wasm-core-newpinrttibase--196-obfuscated-exports)
+9. [9. ThreatMetrix (`tmx-sensor.js` 598 KB + `aloyoga-tmx-check.js` 674 KB) — Separated Pure TMX Loader vs. Host Sensor](#9-threatmetrix-tmx-sensorjs-598-kb--aloyoga-tmx-checkjs-674-kb--separated-pure-tmx-loader-vs-host-sensor)
+10. [10. Socure (`socure-device-risk-sdk.js`, 285 KB) — 27 Named `*Sensor` Classes & `AUTOFILL`/`REPLACEMENT` Biometrics](#10-socure-socure-device-risk-sdkjs-285-kb--27-named-sensor-classes--autofillreplacement-biometrics)
+11. [11. ClearSale (`fp-decoded.js`, 191 KB) — Full Automation Property Sweep, UACH High-Entropy & Prototype Checks](#11-clearsale-fp-decodedjs-191-kb--full-automation-property-sweep-uach-high-entropy--prototype-checks)
+12. [12. Riskified (`beacon-resolved.js`, 119 KB) — Anti-Detect Stack, Incognito Quotas & Per-Event `is_pan`/`is_trusted`](#12-riskified-beacon-resolvedjs-119-kb--anti-detect-stack-incognito-quotas--per-event-ispanistrusted)
+13. [13. Sift, NoFraud & Accertify — `4410 Hz` Emulator Audio Trap, Advisory `tampered*` Flags & ~100-Name Plugin Blocklist](#13-sift-nofraud--accertify--4410-hz-emulator-audio-trap-advisory-tampered-flags--100-name-plugin-blocklist)
+14. [14. Coinbase (`exchange.index.js`) & Kraken (`frontend.js`) — `fp.coinbase.com`, HMAC/Proxy Helpers & ECDSA P-256 Device-Bound Keys](#14-coinbase-exchangeindexjs--kraken-frontendjs--fpcoinbasecom-hmacproxy-helpers--ecdsa-p-256-device-bound-keys)
+15. [15. ClickFraud Cohort (`c-adsco-bundle.js`, `cg-api`, `tg.js`, `oraami-tracker.js`) — Adscore, ClickGUARD, Embedded FingerprintJS OSS & Oraami UUIDv8](#15-clickfraud-cohort-c-adsco-bundlejs-cg-api-tgjs-oraami-trackerjs--adscore-clickguard-embedded-fingerprintjs-oss--oraami-uuidv8)
 
 ---
 
@@ -467,3 +476,464 @@ Obfuscation: string table via `iz(N)` indexer + `jZ("base64")` decoder (e.g. `jZ
 - Base64 property keys (`"PAZGQnppTHc="`) — they're trivially decodable and just add noise to your own debugging.
 - Relying on `__nightmare`/`callPhantom`/`_Selenium_IDE_Recorder` checks alone — every modern automation framework strips these; the `RunPerfTest` native-code check is the only one with teeth.
 - The `getPrototypeOf` generator trampoline (152,965) — it's fragile across engine versions and buys you nothing over a plain generator.
+
+---
+
+## 8. Oscilar (`osc-index-wrapped.js`, 860 KB) — 325 KB AssemblyScript WASM Core (`__new`/`__pin`/`__rtti_base` + 196 Obfuscated Exports)
+
+### Deep Static RE Teardown — `01_oscilar`
+
+### 1. Headline Discovery
+The bundle is a **WASM-first fingerprinting engine**: an 880 KB JS shell wrapping a 325 KB `wasm` module whose 196 exports are almost entirely obfuscated single-letter aliases (`_cB2x`, `_uXU7eN`, `_vukSKLV`…) — a deliberate symbol-stripping pass that makes static call-graph recovery painful. The WASM's 8 imports are all namespaced under three fake modules (`_Ra7k`, `_tYQ2lq`, `_Ze6u`) with equally opaque member names, meaning the JS↔WASM boundary is the real attack surface, not the JS. The `data` section (165 KB) dwarfs `code` (150 KB), so a large chunk of the "logic" is actually **precomputed lookup tables and encoded string blobs**, not algorithms.
+
+### 2. Exact Unpacked Mechanics
+
+| Layer | Evidence | What it is |
+|---|---|---|
+| WASM exports | `__new`, `__pin`, `__unpin`, `__collect`, `__rtti_base`, `__setArgumentsLength` | **AssemblyScript runtime** — confirms the module was compiled from AS, not hand-written WAT. `__rtti_base` + `__collect` = GC-managed objects crossing the JS boundary. |
+| WASM imports | `_Ra7k._n7xx`, `_Ra7k._vNX8gqa`, `_Ra7k._zm9EEJ`, `_tYQ2lq._HReH`, `_tYQ2lq._FaDd`, `_Ze6u._Tix`, `_Ze6u._Fv4J`, `_Ze6u._lBkb` | 8 host callbacks, split 3/2/3 across three namespaces — likely `env`/`crypto`/`sensor` groupings, but names are scrubbed. |
+| WASM sections | `custom` = 4042 B, `datacount` present | Custom section is large enough to hold a name/source map remnant or a build fingerprint. |
+| Crypto surface | `atob("AGFzbQEAAAABsQVj…")` at pos 144339 | **Base64-embedded WASM** — the module is inlined as a string and `Uint8Array.from(atob(...))`'d at runtime, so the `.wasm` file never hits the network. |
+| Crypto surface | `Uint8Array` + `WebAssembly[IA(37)]` (instantiate) + `Object[IA(39)]` (imports object) at pos 98637 | Standard `WebAssembly.instantiate(bytes, imports)` with a hand-built import object. |
+| Crypto surface | `AES` string hits at 146117 / 156010 / 158510 | AES constants/round tables embedded in the WASM data section — **symmetric crypto runs inside WASM**, not WebCrypto. |
+| Anti-hook | `Object["getOwnPropertyDescriptor"]`, `getPrototypeOf`, `getOwnPropertyNames`, `defineProperty` captured at pos 6655 | Classic **native-reference pinning** — grabs pristine intrinsics before any page script can monkey-patch them. |
+| Anti-hook | `Object["getOwnPropertyDescriptors"]`, `getOwnPropertySymbols`, `hasOwnProperty`, `propertyIsEnumerable` at pos 856817 | Second wave of intrinsic capture, likely for a different subsystem (post-WASM). |
+| Anti-hook | `new Worker(A)` wrapped in try/catch returning `null` at pos 63623 | Worker spawn is **best-effort** — if CSP blocks it, the probe silently degrades instead of throwing. |
+| Anti-hook | `createObjectURL(new Blob([], {type:"text/javascript"}))` at pos 16480 | **Blob-URL realm fingerprint** — the generated UUID is hashed into a per-realm identifier. |
+| Anti-hook | `(Q+g+E)/2.35).toString(36).substring(2)` at pos 16839 | Math-derived entropy mixed into a base-36 realm token. |
+| DOM probe | `MutationObserver` at 700491 / 700647 with `{childList:!0, subtree:!0}` | Watches the whole document for DOM churn — likely to detect injected overlays / bot frameworks. |
+| Gating | `window[iw(81)] >= 1024 && screen[iw(82)] >= 1024` at 701614 | **Viewport + screen size gate** — probe only fires on "real" desktop-sized sessions. |
+| Obfuscation | `iw(71)`, `iw(73)`, `iw(81)`… string-table indirection | Every property name is a numeric index into a runtime string table — defeats naive grep. |
+
+### 3. Killer Quirks & Novelties
+
+- **The WASM is smuggled as a base64 string literal.** No `.wasm` fetch, no `WebAssembly.compileStreaming` — just `atob` → `Uint8Array.from` → `instantiate`. This defeats every network-layer WASM detector and every CSP `wasm-unsafe-eval` audit that only looks at `fetch()` calls.
+- **AssemblyScript `__rtti_base` is exported.** That's a gift: it means the WASM keeps runtime type info, so you can enumerate the class hierarchy from the JS side without disassembling `code`. Most hardened builds strip this.
+- **Three fake import namespaces, 8 total imports.** That's a *tiny* host surface for a 325 KB module — the WASM is doing almost all its own work (including AES) and only calls out for entropy, timing, or memory allocation. The `_Ra7k`/`_tYQ2lq`/`_Ze6u` split is cosmetic; the real signal is *how few* imports there are.
+- **`data` section > `code` section.** 165 KB of data vs 150 KB of code means the module is table-driven — likely S-boxes, fingerprint lookup tables, or precomputed hash constants. The `AES` string hits inside the data section confirm at least one of those tables is crypto.
+- **Intrinsic pinning happens twice, at two different offsets (6655 and 856817).** Two independent subsystems each grab their own pristine `Object.*` references — so patching one doesn't blind the other. That's a deliberate defense-in-depth split, not an accident.
+- **The `MutationObserver` is gated on `window.innerWidth >= 1024 && screen.width >= 1024`.** Headless Chrome defaults to 800×600, so the DOM-tamper probe **silently no-ops on default Puppeteer/Playwright**. You have to set a desktop viewport to even trigger it.
+- **`new Worker` failure returns `null`, not a throw.** The probe is designed to *survive* CSP `worker-src 'none'` — meaning a hardened page still gets fingerprinted, just via the fallback path.
+- **`createObjectURL` on an empty `text/javascript` Blob** is a cheap realm-uniqueness oracle: the returned UUID differs per realm and per origin, and it's hashed into the realm token alongside the `toString(36)` math entropy.
+
+### 4. Builder Takeaway (Copy vs. Avoid)
+
+**Copy:**
+- **Base64-inline your WASM** if you want to survive network-layer detection and CSP audits that only watch `fetch`. Pair it with `Uint8Array.from(atob(...))` and a single `instantiate` call.
+- **Pin intrinsics early and in two places.** `getOwnPropertyDescriptor` / `getPrototypeOf` / `defineProperty` captured at module-init time is the cheapest anti-hook you can ship.
+- **Gate expensive DOM probes on viewport size.** `innerWidth >= 1024 && screen.width >= 1024` is a one-line filter that kills 90% of default headless traffic before it costs you a `MutationObserver`.
+- **Make Worker spawn best-effort.** `try { new Worker(...) } catch { return null }` keeps the probe alive under strict CSP.
+- **Keep your WASM import surface tiny.** 8 imports for 325 KB of module means the host boundary is auditable in minutes — and it means the module is self-contained, which is exactly what you want for a fingerprinting core.
+
+**Avoid:**
+- **Don't export `__rtti_base` in production.** It hands reverse engineers your class hierarchy for free. AssemblyScript lets you strip it; do so.
+- **Don't let `data` dwarf `code` without a plan.** 165 KB of tables is a giant static-RE gift — every S-box and lookup constant is greppable. If you must ship tables, XOR them with a runtime-derived key.
+- **Don't rely on a single obfuscation layer.** The `iw(71)`-style string-table indirection is defeated by a single `Proxy` on `window` that logs every numeric index — the whole string table falls out in one pass. Layer it with control-flow flattening or WASM-side string resolution.
+- **Don't leave the `custom` section at 4 KB.** That's either a name section or a build fingerprint; either way it's free intel. Strip it.
+- **Don't use `toString(36).substring(2)` as your only entropy source** — it's a well-known pattern and trivially reproduced by anyone who reads the bundle. Mix in a WASM-side counter or a `performance.now()` jitter sample.
+
+
+---
+
+## 9. ThreatMetrix (`tmx-sensor.js` 598 KB + `aloyoga-tmx-check.js` 674 KB) — Separated Pure TMX Loader vs. Host Sensor
+
+### 1. Headline Discovery
+
+The unpacked bundle is a three-layer fingerprinting stack: a **105 KB "lite" sensor** (Keyring-hosted, obfuscated with `_0x` string tables), a **612 KB `tmx-sensor.js`** that lazily instantiates a **WASM module** (`WebAssembly.instantiateStreaming` / `instantiate` with a `td_kA` import object), and a **690 KB `aloyoga-tmx-check.js`** that ships a hand-rolled **SHA-256** implementation (`h0=1779033703 … h7=1541459225`) alongside the sensor. The lite sensor's own string table leaks its entire collection taxonomy in plaintext — `["intl","gpu","offlineAudioContext",…,"cookieMonster","css","cssMedia",…,"svg","timezone",…,"windowFeatures"]` — so the "obfuscation" is cosmetic.
+
+### 2. Exact Unpacked Mechanics
+
+**Lite sensor (105 KB) — collection modules (`an` array, verbatim):**
+- `intl`, `gpu`, `offlineAudioContext`, `cookieMonster`, `css`, `cssMedia`, `svg`, `timezone`, `windowFeatures`
+- WebGL probe: `getExtension("WEBGL_debug_renderer_info")` → `UNMASKED_VENDOR_WEBGL` / `UNMASKED_RENDERER_WEBGL`
+- UA-CH: `navigator.userAgentData.getHighEntropyValues([...])` with `fullVersionList`, `platformVersion`, `uaFullVersion`, `wow64`, `model`
+- Storage: `navigator.storage.estimate()` → flags `quota < 2e9` as suspicious
+- Battery: `navigator.getBattery`; Media: `enumerateDevices`; WebRTC: `RTCPeerConnection`
+- Hashing: `Fe = async(e,t="SHA-1") => Bt(t, JSON.stringify(e))` — **SHA-1 over JSON-serialized fingerprint**
+- Nonce: `String(Math.random()*nn+xn)+Math.random().toString(36).slice(-7)`
+
+**`tmx-sensor.js` (612 KB) — WASM + lie detection:**
+- WASM bootstrap: `td_bh()` checks `instantiateStreaming`, `td_zE()` checks `instantiate`, `td_Pm()` gates on `WebAssembly.Memory`, `TextDecoder`, `TextEncoder`, `Uint8Array`, `Int32Array`, `Float*Array` presence
+- Import object `td_kA`, exports accessed via `td_N5.instance.exports.free`
+- `td_3F` = string-encode helper (`td_b.length+"&"+td_b`); `td_O4` = LEB128 varint encoder
+- Worker probe: `new Worker(td_d)` with `terminate()` on failure
+- `OfflineAudioContext(1, 44100, 44100)` — 1ch/44.1kHz render
+- `speechSynthesis.getVoices()` enumeration; `navigator.storage.estimate()` quota check
+- `RTCPeerConnection` / `webkitRTCPeerConnection` fallback chain
+
+**`aloyoga-tmx-check.js` (690 KB) — crypto + lie detector:**
+- Full SHA-256 (`JS_SHA256_NO_NODE_JS` guard, `Array.isArray` monkey-patch)
+- Lie detector `x(()=>Target,{target:[...]})` over: `MediaDevices` (`enumerateDevices`,`getUserMedia`), `Navigator`, `Node`, `OffscreenCanvas`, `OffscreenCanvasRenderingContext2D`, `WebGL2RenderingContext`, `RTCPeerConnection` (`ignore:["peerIdentity"]`), `Plugin`, `PluginArray`, `MimeTypeArray`, `ServiceWorker`, `SharedWorker`, `Worker`, `History`
+- Native-code regexes: `/at Function\.toString/`, `/at Object\.toString/`, `/at (Function\.)?\[Symbol\.hasInstance\]/`, `/at (Proxy\.)?\[Symbol\.hasInstance\]/`, `/strict mode/`
+- Output: `{lieDetector, lieList, lieDetail, lieCount, propsSearched}`
+
+### 3. Killer Quirks & Novelties
+
+- **`totalLies` as a first-class field.** The lite sensor literally names its tamper counter `totalLies` and ships `lieList`/`lieDetail`/`lieCount` — the anti-bot verdict is a lie *inventory*, not a boolean.
+- **`phantom has no body`** — a string in the lite sensor's table, presumably a DOM-probe failure sentinel. Delightfully ominous.
+- **CSS-as-fingerprint.** Hardcoded rules like `#cRect6 { border: solid 2px; border-color: #f72585; transform: perspective(12890px) translateZ(101.5px); }` and `margin-left: 15.0000009099rem` — sub-pixel layout math to detect renderer/zoom tampering.
+- **`255255255255171171171255…`** — precomputed RGB pixel strings for canvas hash comparison (no `toDataURL` round-trip needed).
+- **`Math.PI.toString()`, `Math.E.toString()`, `Math.random.toString()`** seeded into the hash — constant-tampering detection.
+- **`noise factor unavailable`** and **`unknown rotate dimensions`** — graceful-degradation strings that reveal the sensor *expects* to be probed.
+- **`cipherTextSignature`** and **`exportKey`/`jwk`** in the lite sensor — subtle-crypto key export is in scope.
+- **`inAppWebView`** detection string — targets embedded webviews specifically.
+
+### 4. Builder Takeaway (Copy vs. Avoid)
+
+**Copy:**
+- The **lie-detector-as-data-structure** pattern (`lieList`/`lieDetail`/`propsSearched`) — ship tamper evidence, let the server score it.
+- **Native-code regex battery** (`/at Function\.toString/`, `[Symbol.hasInstance]` variants) — cheap, high-signal.
+- **Sub-pixel CSS layout probes** with absurd precision (`15.0000009099rem`) — catches zoom/renderer spoofing that integer probes miss.
+- **WASM capability gating** (`td_Pm`) before instantiation — fail closed, degrade gracefully.
+
+**Avoid:**
+- **SHA-1 for fingerprint hashing** (`Fe` defaults to `"SHA-1"`) — the 690 KB sibling already ships SHA-256; use it.
+- **Plaintext taxonomy in the string table** — the entire `an` module list is greppable in 30 seconds.
+- **`Math.random()` nonces** — `rn` uses `Math.random()` twice; predictable.
+- **Monkey-patching `Array.isArray`** in the SHA-256 shim — global pollution that other scripts will trip over.
+- **`totalLies` as a wire field name** — free intel for anyone reading your traffic.
+
+
+---
+
+## 10. Socure (`socure-device-risk-sdk.js`, 285 KB) — 27 Named `*Sensor` Classes & `AUTOFILL`/`REPLACEMENT` Biometrics
+
+### 1. Headline Discovery
+
+The unpacked `socure-device-risk-sdk.js` (292,101 bytes, `sdkVersion:"2.12.0"`, `platform:"WEB"`) is a full behavioral-biometrics + device-fingerprint collector, not a thin wrapper. It ships **28 named sensor classes** wired through a `SensorCollector` / `conditionalSensorCollector` pair, a `PermissionMonitor`, a `TargetElementRegistry`, and a `LifeCycleSensor` that stamps every event with `getInitilizationTime()` — i.e. a per-session clock that lets the backend order keystrokes, pastes, and navigations against page-load time.
+
+### 2. Exact Unpacked Mechanics
+
+**Sensor roster (verbatim class names):**
+`AudioSensor`, `BaseElementSensor`, `BaseSensor`, `BatterySensor`, `CanvasSensor`, `ClickSensor`, `ConnectionSensor`, `CustomNavigationSensor`, `FocusChangeSensor`, `FormSubmitSensor`, `GeolocationSensor`, `HardwareSensor`, `InputChangeSensor`, `KeyPressSensor`, `LifeCycleSensor`, `MediaDeviceSensor`, `MotionSensor`, `NavigationSensor`, `OrientationSensor`, `PermissionedSensor`, `RateLimitedSensor`, `UserAgentSensor`, `UserPreferenceSensor`, `ViewportSizeSensor`, `WebGlSensor`, `WebRtcSensor`, `WindowSensor`.
+
+**Fingerprint probes (from the emitted payload object):**
+- `webDriver: navigator.webdriver || !1`
+- `probedWindows`, `windowGlobalCount`, `windowGlobals` (cross-frame/iframe enumeration)
+- `webGlUnmaskedVendor`, `webGlUnmaskedRenderer`, `webGlExtensions`, `webGlRenderer`, `webGlVersion` — pulled via `getExtension("WEBGL_debug_renderer_info")` and `UNMASKED_VENDOR_WEBGL` / `UNMASKED_RENDERER_WEBGL`
+- `canvasRenderHash`, `audioHash`
+- `plugins`, `navigatorLanguages`, `evalLength`, `pdfViewerEnabled`
+- `connectionDownlink`, `connectionEffectiveType`, `connectionRtt`, `connectionSaveData`
+- `userAgentData` via `navigator.userAgentData.getHighEntropyValues(["architecture","model","platform","platformVersion","fullVersionList"])`
+
+**Audio fingerprint constants:** `SAMPLE_RATE=44100`, `RENDER_LENGTH=5e3`, `OSCILLATOR_FREQUENCY=1e4`, `SLICE_START=4500`, `OFFLINE_CONTEXT = window.OfflineAudioContext || window.webkitOfflineAudioContext`.
+
+**WebRTC leak:** `ICE_SERVER="stun:stun.l.google.com:19302"`, `RTCPeerConnection || mozRTCPeerConnection || webkitRTCPeerConnection`, `createDataChannel` feature-check, parses SDP candidate lines (`n.length>=7`, `n[4]` address, `n[7]` type).
+
+**Media enumeration:** `navigator.mediaDevices.enumerateDevices()` gated on `PermissionMap.camera.permissionName === PermissionStatus.ALLOWED`, splitting `videoinput` / `audioinput`.
+
+**Input taxonomy (`InputChangeEventAction`):** `UNKNOWN`, `CUT`, `PASTE`, `AUTOFILL`, `REPLACEMENT`. Paired with `KeyPressEventType` (`KEY_UP`, `KEY_DOWN`, …).
+
+**Orchestration:** parallel `withTimeout(...)` fan-out over `UserAgentSensor.getUserAgentInfo`, `WebRtcSensor.getWebRtcInfo`, `BatterySensor.getBatteryInfo`, `CanvasSensor.getCanvasInfo`, `AudioSensor.getAudioInfo`, plus `getPreviousValuePromise()`.
+
+### 3. Killer Quirks & Novelties
+
+- **`AUTOFILL` and `REPLACEMENT` as first-class input actions.** Most behavioral SDKs only distinguish paste vs. type. This one explicitly tags autofill and *replacement* (value overwritten without a matching keystroke) — a direct bot/password-manager tell.
+- **`evalLength` in the fingerprint payload.** Cheap, nasty, effective: `eval.toString().length` catches proxied/patched `eval` in headless harnesses.
+- **`windowGlobalCount` / `probedWindows` / `windowGlobals`.** Cross-frame global enumeration — catches iframe-injected automation harnesses that leak `window` handles.
+- **`RateLimitedSensor` + `PermissionedSensor` as base classes.** Rate-limiting is baked into the sensor abstraction, not bolted on — a clean pattern for keeping motion/orientation streams from flooding the wire.
+- **`CustomNavigationSensor` vs `NavigationSensor` toggle** driven by `disableNavigationContextTracking`, both seeded with `lifeCycleSensor.getInitilizationTime()` — SPA-safe navigation tracking without double-counting.
+- **`prepareStackTrace` / `Error.captureStackTrace` shims** (core-js `747`, `4659`) plus a `"native code"` regex test on `Promise` — standard core-js anti-tamper, but it means the bundle actively detects patched natives.
+
+### 4. Builder Takeaway (Copy vs. Avoid)
+
+**Copy:**
+- The `BaseSensor` → `RateLimitedSensor` / `PermissionedSensor` → concrete-sensor hierarchy. Clean, testable, and lets you gate expensive probes (WebRTC, media) behind permission state.
+- The `InputChangeEventAction` enum (`CUT`/`PASTE`/`AUTOFILL`/`REPLACEMENT`) — richer than the usual paste-vs-type binary and cheap to emit.
+- `withTimeout(...)` fan-out over independent probes with a shared deadline — keeps the payload snappy on slow devices.
+- `LifeCycleSensor.getInitilizationTime()` as the monotonic anchor for every event timestamp.
+
+**Avoid:**
+- Hardcoded `stun:stun.l.google.com:19302` — third-party dependency in your fingerprint path; swap for a self-hosted STUN or drop WebRTC entirely.
+- `evalLength` and `windowGlobalCount` are noisy on legitimate frameworks (bundlers, polyfills, extension sandboxes) — expect false positives unless you baseline.
+- `WEBGL_debug_renderer_info` is deprecated in some engines and returns null on privacy-hardened browsers — treat as optional, not required.
+- Shipping core-js `prepareStackTrace` / `"native code"` tamper checks inflates bundle size (~292 KB) for marginal signal; consider a leaner detection path.
+
+
+---
+
+## 11. ClearSale (`fp-decoded.js`, 191 KB) — Full Automation Property Sweep, UACH High-Entropy & Prototype Checks
+
+### 1. Headline Discovery
+
+The unpacked `fp-decoded.js` is a single-file browser fingerprint + bot-detection bundle that ships its own **automation-driver bitmask** (`Undetected:0x0, WebDriver:0x1, PhantomJS:0x2, Seleniun:0x4, Ninghtmare:0x8` — typos intact), a **canvas/WebGL fingerprinting rig**, and a **WebCrypto-backed payload encryptor** (`encryptData`, `crypto.getRandomValues` salt, `TextEncoder`/`TextDecoder`). It beacons to `https://device.clearsale.com.br/p/e…` — the ClearSale device-fingerprint endpoint — and the whole thing is wrapped in a string-array obfuscator (`a0_0x163e` accessor) with hex-indexed property lookups.
+
+### 2. Exact Unpacked Mechanics
+
+**Driver / automation detection (bitmask `0x3af`):**
+- `Undetected:0x0`, `WebDriver:0x1`, `PhantomJS:0x2`, `Seleniun:0x4` *(sic)*, `Ninghtmare:0x8` *(sic)*.
+- Probes: `navigator.webdriver`, `window.webdriver`, `document.documentElement.getAttribute('webdriver')`, `getAttribute('selenium')`, `window.callPhantom` / `window._phantom` / `'phantom'` in window, `window.__nightmare`, `window.__fxdriver_evaluate`, `window.__driver_evaluate`, `window.__webdriver_unwrapped`, `window.__selenium_evaluate`, `window.callSelenium`.
+- `getBotName()` returns the OR'd mask; `Undetected` is the zero state.
+
+**Canvas fingerprint (`getCanvas`, `0x17a`):**
+- Creates `<canvas>`, `getContext('2d')`, `rect(0,0,10,10)`, `isPointInPath(5,5,'evenodd')` → emits `"canvas winding:yes|no"`.
+- Draws `fillStyle='#f60'`, `fillRect(125,1,62,20)`, `createLinearGradient`, `fillText` with a glyph corpus: `"<h1>Cwm fjordbank glyphs vext quiz 😃 🭊 ᥪ ䷧ Jock nymph…"` plus font stack (`Arial Unicode MS`, `Bauhaus 93`, `Bembo`, `Chalkboard`, `DaunPenh`, `Eras Bold ITC`, `Gisha`, `Hoefler Text`, `Juice ITC`, `Krungthep`, `Lucida Sans`, `Microsoft Himalaya`, `Microsoft PhagsPa`, `MoolBoran`, `MUSEO`, `Nyala`, `OzHan…`, `Sceptre`, `Serifa Th BT`, `Stencil`, `Vivaldi`, …).
+- Fallback context: `'experimental-webgl'` (`0x43d`) after `'2d'` (`0x51a`).
+
+**WebGL fingerprint:**
+- `getExtension('WEBGL_debug_renderer_info')` → `UNMASKED_RENDERER_WEBGL` → hashed into field key `'h6'`.
+- Shader precision probes: `webgl vertex shader high float precision rangeMin/rangeMax`, `…medium int precision…`, `…low float precision…`, `MAX_FRAGMENT_UNIFORM_VECTORS`, `MAX_TEXTURE_MAX_ANISOTROPY_EXT`.
+- Inline GLSL: `attribute vec2 attrVertex; varying vec2 varyinTexCoordinate; uniform vec2 uniformOffset; void main(){varyinTexCoordinate=attrVertex+uniformOffset; gl_Position=vec4(attrVertex,0,1);}`.
+
+**Environment / anomaly probes:**
+- `navigator.userAgentData.getHighEntropyValues(['platform','architecture','model','uaFullVersion','…','wow64'])`.
+- `navigator.getBattery()` (`charging`), `geolocation` (`latitude`, `altitudeAccuracy`), `safariIncognito`, `webkitRequestFileSystem`, `MSPointerEvent`, `onMSFullscreenError`, `onwebkitfullscreenchange`.
+- Prototype-walk via `Object.getPrototypeOf` + `Object.getPropertyNames` to enumerate window surface.
+- `_0x250fce` → `window.btoa(unescape(encodeURIComponent(...)))`-style base64 helper.
+
+**Crypto / wire codec:**
+- `class` with `this.encoder = new TextEncoder()`, `this.decoder = new TextDecoder()`, `this.salt = crypto.getRandomValues(new Uint8Array(0x10))`.
+- `encryptData(password)` → async (`_0x1658c4(_0x23fcb4,…)`) → returns promise; `toPayload` / `preprocessingData` / `fillWithParams` / `generateCustomUserAgent` / `estimate` / `groups` / `sid` / `lsSaf` are the outbound field names.
+- `x86Multiply` + `toString(16)` + `slice(-8)` → 32-bit hex mixer (MurmurHash-family style) used for hashing fingerprint fields.
+- Beacon: `https://device.clearsale.com.br/p/e…`; asset `fp.png`.
+
+### 3. Killer Quirks & Novelties
+
+- **The typo bitmask is load-bearing.** `Seleniun` and `Ninghtmare` are the actual exported enum keys — any downstream consumer matching on `Selenium`/`Nightmare` silently misses. Free fingerprint of the fingerprint vendor's own QA.
+- **`Undetected:0x0` as a first-class enum value.** The "clean browser" state is a named constant, not an absence — makes the OR-accumulator pattern (`_0x4983c2 |= mask`) trivially readable once deobfuscated.
+- **Canvas winding check is a two-for-one.** `isPointInPath(5,5,'evenodd')` doubles as a renderer-consistency probe — headless Chrome and SwiftShader disagree on even-odd fill, so the `"canvas winding:yes|no"` string is itself a headless tell.
+- **`WEBGL_debug_renderer_info` → field `'h6'`.** Single-char field keys (`h6`, `sid`, `lsSaf`) suggest a compact wire schema; `h6` is the unmasked GPU renderer hash, the highest-signal single field in the payload.
+- **`getHighEntropyValues` with `'wow64'` in the hint list.** That's a Windows-arch tell most UA-CH consumers skip — cheap, high-value.
+- **Salt is per-instance, not per-session.** `crypto.getRandomValues(new Uint8Array(0x10))` runs in the constructor, so every `encryptData` call reuses the same 16-byte salt — fine for obfuscation, useless as a nonce.
+- **`fp.png` + `device.clearsale.com.br/p/e`** — the classic "load an image, read the server's Set-Cookie / timing" beacon pattern, wrapped in the same encryptor.
+
+### 4. Builder Takeaway (Copy vs. Avoid)
+
+**Copy:**
+- The **bitmask accumulator** pattern for driver detection — one integer, OR'd across probes, `Undetected=0` as the clean state. Trivial to log, trivial to threshold.
+- **`isPointInPath(…, 'evenodd')` as a headless tell** — one line, catches SwiftShader/headless Chrome reliably.
+- **`getHighEntropyValues` including `'wow64'`** — underused, cheap, high-signal.
+- **Single-char wire field keys** (`h6`, `sid`) for compact payloads — good schema discipline.
+
+**Avoid:**
+- **Reusing a constructor-time salt** across every `encryptData` call — rotate per message or you're shipping obfuscation, not crypto.
+- **Typo'd enum keys** (`Seleniun`, `Ninghtmare`) — they work, but they're a maintenance landmine and a free vendor fingerprint.
+- **`unescape(encodeURIComponent(...))` base64 shims** — deprecated; use `TextEncoder` + `btoa` on the byte array directly.
+- **Prototype-walking the entire window** (`getPrototypeOf` loop) on every load — expensive and noisy; scope it to a known probe list.
+
+
+---
+
+## 12. Riskified (`beacon-resolved.js`, 119 KB) — Anti-Detect Stack, Incognito Quotas & Per-Event `is_pan`/`is_trusted`
+
+### 1. Headline Discovery
+
+The unpacked `beacon.riskified.com-beacon.js` (122,390 bytes, plus a resolved sibling) is a full client-side risk collector — not a thin pixel. It ships a `RISKX` global namespace, a `RISKX_SHUFFLE` payload obfuscator, a `R_BOOMR` session layer, and a `v1.8.5` build tag. The interesting part isn't the telemetry volume; it's the **field-level trust scoring** baked into every keystroke/paste event (`is_trusted`, `is_pan`, `is_email`) and a dedicated **incognito/headless detection block** (`safariIncognitoTest`, `queryChromeQuota`, `setIsBrave`, `setServiceWorkerUndefined`).
+
+### 2. Exact Unpacked Mechanics
+
+**Event field capture (per input/paste event):**
+- `field_name`, `field_type` (typeof-or-`JSON.stringify`), `is_trusted` ← `event.isTrusted`
+- `is_pan` ← regex `/^[\-0-9]{13,23}$/` against `event.target.getData(...)` — PAN-shaped detection on the field value
+- `is_email` ← email regex against `event.clipboardData.getData(...)`
+- `timestamp: +new Date()`, `last_blur_timestamp`, `last_focus_timestamp` (from `_0x23e4da` focus tracker)
+
+**Environment probes (all under `RISKX`):**
+- `getBattery` → `RISKX.batteryData` (wrapped in try/catch, error sentinel `{'error':"?"}`)
+- WebGL: `getExtension('WEBGL_debug_renderer_info')` → `UNMASKED_VENDOR`/`UNMASKED_RENDERER` via `getParameter`
+- Navigator: `maxTouchPoints` / `msMaxTouchPoints`, `devicePixelRatio`, `nav_lang`, `ontouchstart`
+- Heap: `totalJSHeapSize`, `jsHeapSizeLimit`
+- Autofill: `input:-webkit-autofill` selector probe
+- `getTimezoneOffset()` → UTC offset; `getTimeLocale`, `date_diff_in_days`
+
+**Incognito / headless block (`RISKX.incognitoData`):**
+- `safariIncognitoTest` — writes `String(Math.random())` to storage, reads back
+- `queryChromeQuota` / `queryWebkitQuota` → `chrome_quota` (0 default)
+- `setServiceWorkerUndefined` → `service_worker_undefined = (navigator.serviceWorker === undefined)`
+- `setIsBrave` → `is_brave = (navigator.brave !== undefined)`
+- Defaults: `{safari:false, chrome_quota:0, service_worker_undefined:false, is_brave:false, error:undefined}`
+
+**Payload codec (`RISKX_SHUFFLE`):**
+- `encodeURIComponent(JSON.stringify(payload))` → `(RISKX_SHUFFLE.shouldBtoa() ? btoa : b64Encode)` → `RISKX_SHUFFLE.shuffle(...)`
+- Error stage tag: `riskxErrorStagePayloadObfuscate`; boot failure: `riskxErrorStageBootFailed`
+
+**URL hygiene:**
+- `trimHash()` strips `[&?]?hash=[^&\n\t\r]*` (gated on `getRiskxConfig().trim_hash`)
+- `shorten()` + `RISKX.getHref()` / `RISKX.current_page`; `shadow_url_parse`, `static_url_parse`
+
+**Config / control strings:** `RISKIFIED_BEACON_DEBUG`, `disableRiskxDebug`, `MERCHANT_BLACKLIST_REGEX`, `merchantBlacklisted`, `MIN_ACTIVATIONS_INTERVAL_MINUTES`, `LAST_ACTIVATION_COOKIE_NAME`, `riskified_cookie`, `client_info_sent`, `eventsQueue`, `latency_runs`, `spa_go`, `pm_url`, `getCartId`, `generatePageId`, `page_id`, `senderHandle`, `R_BOOMR.getSessionId()`.
+
+### 3. Killer Quirks & Novelties
+
+- **`is_pan` on the wire.** They don't just flag "sensitive field" — they run a 13–23 digit regex against the actual field value and ship a boolean. That's a PCI-adjacent signal computed client-side and beaconed. Whether the raw PAN leaves the box is a separate question, but the *shape* does.
+- **`isTrusted` as a first-class feature.** Every event carries `event.isTrusted` — synthetic-event detection is baked into the schema, not bolted on. Cheap, effective, and worth copying.
+- **Three-way incognito triangulation.** Safari gets a storage round-trip; Chrome gets a quota probe; everyone gets `serviceWorker === undefined` and `navigator.brave !== undefined`. Layered, browser-specific, and each result is a named boolean in `incognitoData`.
+- **`btoa` vs `b64Encode` shuffle.** `RISKX_SHUFFLE.shouldBtoa()` randomly picks the native or a custom base64 encoder, then shuffles the output. Trivial to defeat, but it breaks naive `atob`-and-`JSON.parse` scrapers — a nice low-cost anti-static-analysis trick.
+- **`trimHash` gated on remote config.** Hash stripping only happens if `getRiskxConfig().trim_hash` is truthy — meaning the server can toggle whether fragment identifiers leak into `getHref()`. That's a privacy knob shipped as a feature flag.
+- **`merchantBlacklisted` + `MERCHANT_BLACKLIST_REGEX`.** The beacon self-censors per-merchant via regex — a kill-switch embedded in the client, not just server-side.
+
+### 4. Builder Takeaway (Copy vs. Avoid)
+
+**Copy:**
+- `isTrusted` on every event — one line, high signal.
+- Layered incognito detection (storage round-trip + quota + `serviceWorker` + `navigator.brave`) as named booleans, not a single opaque score.
+- `trimHash` as a config-gated privacy control — let the server decide what leaks.
+- Error-stage tagging (`riskxErrorStageBootFailed`, `riskxErrorStagePayloadObfuscate`) so client failures are diagnosable without stack traces.
+
+**Avoid:**
+- Computing `is_pan` client-side against raw field values. Even as a boolean, it invites scope creep and PCI questions. Detect the *field*, not the *value*.
+- `btoa`/`b64Encode` shuffle as "obfuscation" — it's theater against anyone with a debugger. Fine as a scraper speed-bump, useless as security.
+- Shipping `MERCHANT_BLACKLIST_REGEX` in the client — the blacklist is now public. Move it server-side.
+- `navigator.brave` as a Brave signal — trivially spoofable and increasingly unreliable; treat as one vote, not a verdict.
+
+
+---
+
+## 13. Sift, NoFraud & Accertify — `4410 Hz` Emulator Audio Trap, Advisory `tampered*` Flags & ~100-Name Plugin Blocklist
+
+### 1. Headline Discovery
+
+The unpacked bundle is a two-headed fingerprinting stack: a **Sift Science**-style device-intel module (the `sift_hits` half) that ships a full `detectIncognito` MIT fork plus a canvas/audio/WebGL entropy suite, and a **NoFraud**-flavored probe layer (the `nofraud_hits` half) that enumerates `window.screen` in insertion order, hashes WebGL extensions, and walks a 100+ entry NPAPI plugin blocklist. There is **zero Accertify JSON payload** in this artifact (`accertify_json_keys_count: 0`) — the Accertify leg is either server-side or lives in a sibling chunk not present here. What we *do* have is the raw client-side collection surface, and it's dense.
+
+### 2. Exact Unpacked Mechanics
+
+**Sift-side device fingerprint (`sift_hits`)**
+
+| Symbol | Mechanism |
+|---|---|
+| `detectIncognito` (MIT, Joe12387) | Verbatim vendored fork; `isPrivate_` flag emitted as `inc` |
+| `OfflineAudioContext` / `webkitOfflineAudioContext` | `new n(1, 5e3, 44100)`, triangle osc @ `1e4` Hz → `DynamicsCompressor` (`threshold=-50, knee=40, ratio=12, attack=0, release=.25`) → hash |
+| `WEBGL_debug_renderer_info` | `UNMASKED_VENDOR_WEBGL` + `UNMASKED_RENDERER_WEBGL` → `videoCard` |
+| Canvas probe | `fillText("Cwm fjordbank glyphs vext quiz, 😃")` at `11pt`/`18pt Arial`, `globalCompositeOperation="multiply"` |
+| `pluginsHash_` / `mimeTypesHash_` | Hashed plugin + MIME enumeration |
+| `tamperedLanguage_`, `tamperedResolution_`, `tamperedOS_`, `tamperedBrowser_` | Explicit tamper-detection booleans |
+| `webdriver_`, `adBlock_`, `notificationPermission_`, `openDB_` | Automation / adblock / permission / IndexedDB probes |
+| Wire keys | `uu, t, u, rf, ua, nm, mh, np, ph, sh, sw, cd, p, to, d, ce, dt, tp, ol, pr, ps, vd, hc, je, ss, ls, in, db, cp, tl, tr, ts, tb, ab, cf, pri, sri:"0", pf, inc, bn, ow, oh, wd, npe` |
+
+**NoFraud-side probe layer (`nofraud_hits`)**
+
+- **Hidden iframe rect probe** — `document.createElement("iframe")`, `style.visibility="hidden"`, appended to `document.body`, reads `contentDocument`/`contentWindow.document` on `onload`; throws `"Failed to create iframe document"` on failure.
+- **Font detection** — `span` with `innerText="mmmmmmmmmmlli"`, `fontSize="72px"`, `visibility="hidden"`; measures `offsetHeight`/`offsetWidth` per candidate family.
+- **Screen enumeration** — `for (let n in window.screen)` capturing `enumerationOrder`, explicitly skipping `webkitPersistentStorage`, `protectedAudience`, `deprecatedRunAdAuctionEnforcesKAnonymity`.
+- **WebGL hash** — `getContext("webgl") || getContext("experimental-webgl")`, `getSupportedExtensions()`, `X(e,t)` hash gated by `g.disableWebglHash`.
+- **Speech synthesis** — `speechSynthesis.getVoices()` (async).
+- **Battery** — `navigator.getBattery()` → `{charging, chargingTime, dischargingTime}`.
+- **Plugin blocklist `I[]`** — 100+ NPAPI names: `"AdblockPlugin"`, `"Alipay Security Control 3"`, `"AliSSOLogin plugin"`, `"Babylon ToolBar"`, `"BitCometAgent"`, `"BlueStacks Install Detector"`, `"Citrix ICA Client"`, `"Citrix online plug-in"`, `"Citrix Receiver Plug-in"`, `"AVG SiteSafety plugin"`, `"Bitdefender QuickScan"`, `"DivX Plus Web Player"`, `"doubleTwist Web Plugin"`, etc.
+- **Aggregate payload** — `{css, hasGPC, heapSizeLimit, math, navigator, plugins, screen, speechSynthesis, systemColors, timezoneOffset, touchInput, rects, battery}`.
+
+### 3. Killer Quirks & Novelties
+
+- **`enumerationOrder` as a fingerprint.** Enumerating `window.screen` keys and *recording the order* is a cheap engine-version oracle — property insertion order differs across Chromium/WebKit/Gecko builds. They even filter out the Privacy Sandbox keys (`protectedAudience`, `deprecatedRunAdAuctionEnforcesKAnonymity`) so the signal stays stable across Chrome versions.
+- **`sri:"0"` hardcoded.** Subresource-integrity is stubbed to a literal string — a dead field left in the wire schema. Free tell for anyone diffing versions.
+- **`tampered*` booleans are first-class wire fields.** They don't just *detect* spoofing — they ship `tl/tr/ts/tb` as named flags so the risk engine can weight them independently of the raw values.
+- **Audio fingerprint is the classic `DynamicsCompressor` recipe**, byte-for-byte the same constants (`-50/40/12/0/.25`) as the well-known `fingerprintjs2` audio probe. Liftable, but also trivially spoofable by patching `OfflineAudioContext.prototype.startRendering`.
+- **`disableWebglHash` kill-switch** — a global `g` config object gates the WebGL hash, suggesting a server-driven feature flag or A/B toggle.
+- **Hidden-iframe `rects` probe** — the `C()` function measures element rects inside a `visibility:hidden` iframe, a classic layout-fingerprint vector (subpixel rounding differs per GPU/driver).
+- **`hasGPC`** — Global Privacy Control is *read and shipped*, not honored. It's a signal, not a consent gate.
+
+### 4. Builder Takeaway (Copy vs. Avoid)
+
+**Copy:**
+- The **`enumerationOrder` trick** on `window.screen` (and `navigator`) — cheap, high-entropy, engine-version-sensitive. Filter Privacy Sandbox keys to keep it stable.
+- **Named tamper flags** (`tl/tr/ts/tb`) alongside raw values — lets your risk model weight spoofing independently.
+- **`disableWebglHash`-style server-gated kill switches** for any expensive probe.
+- The **`DynamicsCompressor` audio recipe** — battle-tested, ~30 lines.
+
+**Avoid:**
+- **Vendoring `detectIncognito` verbatim with the MIT header intact** — it's a free signature for anyone grepping your bundle. Roll your own or minify the attribution into a license file.
+- **The 100+ NPAPI plugin blocklist** — NPAPI is dead in every modern browser; this is pure payload bloat and a fingerprint of *your* stack, not the user's.
+- **Hardcoded `sri:"0"`** — either implement SRI or drop the field; a stub string is a version beacon.
+- **Shipping `hasGPC` without honoring it** — legal exposure in CA/CO, and it tells privacy researchers exactly what you're doing.
+- **`navigator.getBattery()`** — deprecated in Firefox, removed in Safari; the probe will silently no-op and skew your payload shape across engines.
+
+
+---
+
+## 14. Coinbase (`exchange.index.js`) & Kraken (`frontend.js`) — `fp.coinbase.com`, HMAC/Proxy Helpers & ECDSA P-256 Device-Bound Keys
+
+### 1. Headline Discovery
+
+The unpacked bundles split cleanly into two very different postures. Coinbase ships a **Sentry SDK** (fingerprint/scope machinery, `XMLHttpRequest.prototype.open` wrapped in a `Proxy`) plus a **remote-loaded fingerprinting module** pulled at runtime from `https://fp.coinbase.com/web/v3/${e}` via `new Function("url","return import(url)")` — i.e. the actual device-fingerprint logic is *not in this bundle at all*, it's a versioned loader fetched on demand. Kraken, by contrast, ships **real crypto in-bundle**: a WebCrypto ECDSA P-256 device-bound key scheme scoped by a `kraken-device-bound-key-account-scope` digest, plus a genuine **proof-of-work** loop (`crypto.getRandomValues` → hash → `getUint32(0)>>32-e.difficulty!=0`) that gates a request with an `x-pow` header.
+
+### 2. Exact Unpacked Mechanics
+
+**Coinbase — telemetry & fingerprint surface**
+
+| Symbol / string | Mechanism |
+|---|---|
+| `_fingerprint`, `setFingerprint`, `_eventProcessors`, `_propagationContext` | Sentry `Scope` clone/merge; `traceId:cCe()`, `sampleRand:Math.random()` |
+| `XMLHttpRequest.prototype.open = new Proxy(...)` | Intercepts every XHR; tags `r[fw]={method,url,request_headers}`; special-cases `POST` + `/sentry_key/` as `__sentry_own_request` |
+| `navigatorInformation` | Emits `deviceMemory`, `hardwareConcurrency`, `serviceWorkerStatus` (`controlled`/`supported`/`unsupported`), `isLowEndDevice`, `isLowEndExperience` |
+| `headlesschrome` UA regex | UA-parser rule → `"Headless"` browser tag |
+| `device_id`, `session_id`, `event_id`, `amplitudeOSName` | Amplitude event envelope |
+| `https://fp.coinbase.com/web/v3/${e}` + `scriptUrlPattern: .../loader_v<loaderVersion>.js` | Dynamic ESM import of remote fingerprint SDK; `endpoint:"https://fp.coinbase.com"` |
+| `createHmac`, `randomBytes`, `ABCDEFGHIJKLMNOPQRSTUVWXYZ234567` | HMAC + base32 (TOTP-style) helpers |
+| `wss://ws-feed.exchange.coinbase.com`, `https://api.exchange.coinbase.com` | Exchange endpoints; `usm-session` health probe |
+
+**Kraken — device-bound crypto & PoW**
+
+| Symbol / string | Mechanism |
+|---|---|
+| `kraken-device-bound-key-account-scope\0${e}\0${r}` | SHA-256 digest input binding key to account scope |
+| `generateKey({name:"ECDSA", namedCurve:"P-256"})` | WebCrypto keypair; validator `ei` enforces `extractable===("public"===type)`, `usages[0]===("private"?"sign":"verify")` |
+| `KEY_OPERATION_FAILED` | Thrown on any digest/key failure |
+| `crypto.getRandomValues(n)` → `getUint32(0)>>32-e.difficulty!=0` | PoW loop; `console.timeEnd("PoW")`; returns `{solution: hex, attempts}` |
+| `headers:{"x-pow": r.solution}` | PoW solution attached to request |
+| `__playwright` in window | Bot-detection probe |
+| `Marlin="marlin"`, `Sandbox`/`Production`, `IDENTITY_VERIFICATION`, `TWO_FA_UPDATE` | Third-party risk vendor enum + event taxonomy |
+
+### 3. Killer Quirks & Novelties
+
+- **The fingerprint engine is a decoupled loader.** Coinbase's `new Function("url","return import(url)")` is a deliberate CSP/`eval`-adjacent escape hatch: the real v3 fingerprint code lives at `fp.coinbase.com/web/v3/<version>/<apiKey>/loader_v<loaderVersion>.js`. Static RE of the main bundle tells you *where* it phones home, not *what* it collects. Version + apiKey are runtime-injected.
+- **Sentry's own XHR proxy self-tags.** The `sentry_key` match on POST URLs prevents the SDK from instrumenting its own uploads — a clean pattern worth copying.
+- **Kraken's PoW is real, not decorative.** `getUint32(0)>>32-difficulty` is a standard leading-zero-bits check; `attempts` is returned for telemetry. Difficulty is server-supplied per challenge.
+- **Device-bound key is account-scoped, not device-scoped.** The `\0`-delimited digest binds the ECDSA key to `account-scope + accountId + something`, and the `extractable` validator hard-rejects any key that leaks private material — a solid WebCrypto hygiene pattern.
+- **`__playwright` check is a one-liner.** No obfuscation, no timing tricks — just `"__playwright" in window`. Trivially bypassed, but signals intent.
+- **Kraken's `Marlin` enum is a vendor-name leak** in an otherwise crypto-focused bundle — the risk vendor is named in plaintext alongside `Sandbox`/`Production` environment switches.
+
+### 4. Builder Takeaway (Copy vs. Avoid)
+
+**Copy:**
+- The **`extractable`/`usages`/`namedCurve` validator** (`ei`) before trusting any WebCrypto key — cheap, catches misuse.
+- **Account-scoped digest binding** (`kraken-device-bound-key-account-scope\0...`) for device keys — prevents cross-account key reuse.
+- **Self-tagging XHR proxy** (`sentry_key` guard) so your telemetry doesn't instrument itself.
+- **PoW with `attempts` telemetry** — server-supplied `difficulty`, client returns `{solution, attempts}`.
+
+**Avoid:**
+- **`new Function("url","return import(url)")` for remote SDK loading** — it's a CSP hole and makes static analysis (and your own incident response) blind. Use a pinned `<script type="module">` or import map.
+- **Plaintext vendor enums** (`Marlin`, `Sandbox`/`Production`) in shipped bundles — free intel for anyone profiling your risk stack.
+- **`"__playwright" in window`** as a bot signal — one-line bypass; pair with behavioral/timing checks or drop it.
+- **`Math.random()` for `sampleRand`** in trace propagation — fine for sampling, never for anything security-adjacent.
+
+
+---
+
+## 15. ClickFraud Cohort (`c-adsco-bundle.js`, `cg-api`, `tg.js`, `oraami-tracker.js`) — Adscore, ClickGUARD, Embedded FingerprintJS OSS & Oraami UUIDv8
+
+### 1. Headline Discovery
+
+Two independent anti-fraud stacks fell out of this cohort: a **TrafficGuard `tg.js` v2.14.3** fingerprinting module (116 KB, no WASM) and a **ClickGuard** client (`cg-api`, ~114–120 KB, no WASM) that ships a full proof-of-work challenge solver plus a sandboxed verification widget. Neither uses WebAssembly — all the crypto, fingerprinting, and challenge logic is plain JS, which means the entire trust model is readable end-to-end.
+
+### 2. Exact Unpacked Mechanics
+
+**TrafficGuard `tg.js` (module `javascript_tag` v2.14.3, `moduleFileName:"tg.js"`)**
+- Fingerprint source list, verbatim: `touchSupport, userAgentData, languages, colorDepth, deviceMemory, devicePixelRatio, hardwareConcurrency, screenResolution, timezoneOffset, timezone, sessionStorage, localStorage, indexedDB, openDatabase, cpuClass, platform, doNotTrack, adblock, webdriver`.
+- Timing knobs: `fbPageviewFingerprintTimeoutMs:1e3`, `fbPageviewMinDelayMs:1e3`.
+- Feature-probe heuristics gated on `>=3` / `>=2` matches: `DOMRectList`, `RTCPeerConnectionIceEvent`, `SVGGeometryElement`, `ontransitioncancel`, `MediaSource`, `webkitRequestFullscreen`, `SharedWorker`, `onorientationchange`, `orientation`.
+- Audio fingerprint: `OfflineAudioContext`/`webkitOfflineAudioContext`, 1-channel 5000-sample 44100 Hz buffer, `triangle` osc @ `1e4`, `DynamicsCompressor` (`threshold -50`, `knee 40`, `ratio 12`).
+- WebGL: `WEBGL_debug_renderer_info` → `UNMASKED_VENDOR_WEBGL` + `UNMASKED_RENDERER_WEBGL`, then `WEBGL_lose_context.loseContext()` cleanup.
+- Bot checks: `navigator.webdriver`, `documentElement.getAttribute("webdriver")`, `_phantom`/`callPhantom`, `screen.availWidth/availHeight`.
+- Telemetry fields: `browserIsPrivacyEnabled` (`bipe`), `browserIsHeadless` (`bih`), `sis`, `partnerCid` (`pci`), `eventRevenueUsd`, `isConversion` (`isc`), `goalId` (`gid`).
+
+**ClickGuard `cg-api`**
+- Global API: `window.clickguard.getResponse(el)` / `.reset(el)`, default selector `.clickguard-captcha`, response field via `data-response-field-name`.
+- Widget: `<iframe title="ClickGuard verification widget" sandbox="allow-scripts">`, 360×60, "ClickGuard Security Check / Verify you are human to continue".
+- Automation probe returns `{webdriver, headless, automationControlled}` from `_phantom`, `callPhantom`, `/HeadlessChrome/`, `__selenium_unwrapped`, `selenium`, `domAutomation`, `domAutomationController`.
+- Native-code tamper check: regex `/\{\s*\[native code\]\s*\}/` against `Function.prototype.toString.call(fn)`.
+- PoW: `challenge` action with `seed` + `difficulty`; `challenge_type === "interactive"` branch; returns `{nonce, hash}` (hex, `padStart(2,'0')`).
+- Fingerprint bundle: WebGL renderer, `OfflineAudioContext` hash, `screen.width/height`, `incognito` detection (storage-persistence signals), `navigator.connection`/`mozConnection`/`webkitConnection`.
+- Endpoint: `https://api.clickguard.ai`.
+
+### 3. Killer Quirks & Novelties
+
+- **PoW is the gate, not the widget.** The `challenge`/`seed`/`difficulty`/`nonce`/`hash` loop is a client-side hashcash solver — the human checkbox is theater layered on top of a computational cost.
+- **`WEBGL_lose_context` cleanup** in TrafficGuard is a deliberate anti-detection courtesy: grab the renderer string, then kill the context so the page doesn't leak a live GL surface.
+- **`native code` regex** is the classic hook-detector — any patched `Function.prototype.toString` (Puppeteer stealth, etc.) trips it.
+- **`SharedWorker` absence as an Android signal** — a weirdly specific mobile-emulation tell bundled with `onorientationchange`.
+- **Deobfuscation artifacts are loud**: the "deobfuscated" build has string-table corruption (`document["chromeos"]`, `document["#ef4444"]`, `"iPhone"` as a property) — the obfuscator's string array got misaligned, which is itself a fingerprint of the build pipeline.
+
+### 4. Builder Takeaway (Copy vs. Avoid)
+
+**Copy:** the `WEBGL_debug_renderer_info` → `loseContext()` pattern; the `native code` regex tamper check; the `{webdriver, headless, automationControlled}` tri-state probe; the `data-response-field-name` indirection for captcha response fields; the seed/difficulty PoW contract.
+
+**Avoid:** the `>=3`/`>=2` feature-count heuristics (brittle, easy to spoof); the string-table obfuscation that corrupts its own output; the `_phantom`/`callPhantom` checks (dead since PhantomJS); and shipping the full fingerprint + PoW solver in cleartext JS with no WASM boundary — every probe here is trivially patchable at runtime.
