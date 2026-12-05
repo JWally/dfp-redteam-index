@@ -215,7 +215,7 @@ Deployment scoping (public crawls, 2026-12-01): ~3,700+ live domains; Shopify ta
 
 ### Architecture & proof model
 
-Target: `https://dev-jw.oicu.info/o/lite.js` + `script-tag.js` (`dev-jw` build). Same wire format as Oak:
+Target: `https://<oicu-dev-host>/o/lite.js` + `script-tag.js` (`dev-jw` build). Same wire format as Oak:
 
 ```
 payload  = formatFingerPrintToClientData(fingerprint)
@@ -229,7 +229,7 @@ POST /fp-web   (multipart)
 Dev-only plaintext copy:
 
 ```
-POST https://api-<stage>.iron-bank.net/v1/tracker
+POST https://<oicu-plaintext-mirror>/v1/tracker
   body: JSON.stringify(fingerprint)      # no encryption, no signature
 ```
 
