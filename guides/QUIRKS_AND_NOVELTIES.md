@@ -1359,3 +1359,11 @@ A second, full-bundle static RE pass across all **23 non-Arsenal repos** (includ
 - **Kount:** Baseline accepted `/md` payloads carried SwiftShader (`0x0000C0DE` Subzero) with HTTP 200, plus a third client-asserted anchor (`kddcgid`) beside `ss` and FPCV.
 - **Keyring (Oak):** Captures `HeadlessChrome`, blank `userAgentData`, SwiftShader `0x0000C0DE`, and `charging:true/level:1` in plaintext yet scores *none* of them in `anomalies.data.MAJOR`, and emits a second client-asserted 8-hex anchor (`__mini_print__`).
 - **Coinbase:** Dedicated `fp.coinbase.com` host appears in the bundle domain map alongside an HMAC helper (`Qc0`), XHR `Proxy` observer, and `navigatorInformation` (`serviceWorkerStatus`, `isLowEndDevice`).
+### 8.22 Wave 2 Heavyweight Unpack Gems
+- **CHEQ's 68 decoded XOR strings (`*.On(str, k)`):** Discovered CSS `-electron-corner-smoothing` (`37%` / `system-ui` / `37px` vs. `definitely-not-valid`) + `<webview>.getWebContentsId` to detect Electron-based AI browsers, `document.oai.annotation.{request, registerControls, registerSurface}` for OpenAI Atlas/Codex, `-opera-shader` for Opera Browser Operator, Nanobrowser (`imbddededgmcgfhfpcjmijokokekbkal`), a self-deleting 10 s `document.elementFromPoint` stack-trace trap for `deepestHitAt`, and CapMonster (`__cmRecaptcha2InterceptorInstalled`).
+- **Oscilar's 325 KB AssemblyScript WASM:** Full AssemblyScript runtime (`__new`/`__pin`/`__unpin`/`__collect`/`__rtti_base`) with 196 obfuscated exports, 150 KB `code`, and 165 KB `data`.
+- **Socure's 27 `*Sensor` classes (`v2.12.0`):** Modular 27-class sensor hierarchy (`AudioSensor` through `WindowSensor`) hiding behind a KYC SDK.
+- **ClearSale's `0x3af` automation-driver bitmask:** Compact bitmask encoding Selenium, Phantom, Nightmare, and Cuckoo globals.
+- **DoubleVerify's declarative + imperative WebMCP pair:** `dvpf_wmhec` (`querySelectorAll("[toolname]")`) + `dvpf_wmtc` (`navigator.modelContext.getTools()`).
+- **Oraami's SHA-256 UUIDv8 IDs:** Deterministic `oraami.protection.{subject,capture}.v1` IDs prefixed `"0aa1"`.
+- **Coinbase Sentry separation:** Confirmed `exchange.index.js`'s XHR/Proxy/fingerprint-scope layer is Sentry SDK plumbing, distinct from `fp.coinbase.com` + Turnstile.
